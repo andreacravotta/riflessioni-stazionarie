@@ -1,0 +1,6 @@
+{
+  "name": "Onde su una corda",
+  "description": "Simulazione interattiva di fisica sulle onde meccaniche, riflessione con inversione di fase, sovrapposizione e armoniche stazionarie su una corda fissata a entrambi gli estremi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
