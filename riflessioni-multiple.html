@@ -1749,18 +1749,18 @@
 
             <div class="playback-row">
               <button type="button" id="btn-play" class="btn-play">
-                <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
                   <rect x="14" y="4" width="4" height="16" rx="1" />
                   <rect x="6" y="4" width="4" height="16" rx="1" />
                 </svg>
-                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polygon points="6 3 20 12 6 21 6 3" />
                 </svg>
                 <svg id="icon-replay" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
                 </svg>
-                <span id="btn-play-label">Pausa</span>
+                <span id="btn-play-label">Play</span>
               </button>
 
               <button type="button" id="btn-step-back" class="btn-icon" title="Indietro di −0,05 s" aria-label="Indietro di 0,05 secondi">
@@ -1914,7 +1914,7 @@
         const state = {
           mode: 'single', // 'single' | 'continuous' | 'multiple'
           frequency: 3 * FUNDAMENTAL_FREQ, // n = 3 (0,75 Hz)
-          isPlaying: true,
+          isPlaying: false,
           isWindowComplete: false,
           speed: 1.0,
           t: 0,
@@ -2605,7 +2605,7 @@
           state.isWindowComplete = false;
           if (nextMode === 'single' || nextMode === 'multiple') {
             state.t = 0;
-            state.isPlaying = true;
+            state.isPlaying = false;
           } else {
             state.isPlaying = true;
           }
@@ -3218,8 +3218,8 @@
 
           drawBaseGrid(m, yToPx, sc.ticks, compact);
 
-          // Inviluppo teorico ±(R+1)A e ventri solo in risonanza
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          // Inviluppo teorico ±(R+1)A e ventri solo in risonanza (dopo l'avvio)
+          if (t > 0.001 && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             const envAmp = (R + 1) * AMPLITUDE;
             drawStandingEnvelope(m, xToPx, yToPx, curInfo, envAmp, function () {
               return t >= REFLECTION_TIME;
@@ -3429,8 +3429,8 @@
             }
           }
 
-          // Nodi fissi sull'asse y = 0 (solo in risonanza)
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          // Nodi fissi sull'asse y = 0 (solo in risonanza, dopo l'avvio)
+          if (t > 0.001 && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             drawNodesOnAxis(m, xToPx, curInfo, function () {
               return t >= REFLECTION_TIME;
             });
@@ -3567,7 +3567,7 @@
 
           drawBaseGrid(m, yToPx, [2, 1, -1, -2], compact);
 
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          if ((curMode === 'continuous' || t > 0.001) && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             drawStandingEnvelope(m, xToPx, yToPx, curInfo, 2 * AMPLITUDE, function (ax) {
               return curMode === 'continuous' || (hasReflected && ax >= refFront);
             });
@@ -3778,7 +3778,7 @@
             ctx.restore();
           }
 
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          if ((curMode === 'continuous' || t > 0.001) && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             drawNodesOnAxis(m, xToPx, curInfo, function (nx) {
               return curMode === 'continuous' || (hasReflected && nx >= refFront);
             });

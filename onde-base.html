@@ -1615,7 +1615,7 @@
         const state = {
           mode: 'single', // 'single' | 'continuous'
           frequency: 3 * FUNDAMENTAL_FREQ, // n = 3 (0,75 Hz)
-          isPlaying: true,
+          isPlaying: false,
           isSingleComplete: false,
           speed: 1.0,
           t: 0,
@@ -2000,7 +2000,7 @@
           if (nextMode === 'single') {
             state.t = 0;
             state.isSingleComplete = false;
-            state.isPlaying = true;
+            state.isPlaying = false;
           } else {
             state.isSingleComplete = false;
             state.isPlaying = true;
@@ -2456,7 +2456,7 @@
           ctx.restore();
 
           // Inviluppo stazionario e ventri (solo in risonanza)
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          if ((curMode === 'continuous' || t > 0.001) && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             const n = curInfo.harmonicN;
             const envSamples = Math.max(180, Math.round(m.plotW / 2));
 
@@ -2725,7 +2725,7 @@
           }
 
           // Nodi fissi sull'asse y = 0 (solo in risonanza)
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+          if ((curMode === 'continuous' || t > 0.001) && curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
             const n = curInfo.harmonicN;
             ctx.save();
             for (let idx = 1; idx < n; idx++) {
