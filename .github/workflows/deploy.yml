@@ -15,35 +15,26 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
-
-      - name: Configura Node.js
-        uses: actions/setup-node@v5
-        with:
-          node-version: '24'
-
-      - name: Installa dipendenze
-        run: npm install --legacy-peer-deps --no-audit --no-fund
-
-      - name: Compila con Vite
-        run: npm run build
-
-      - name: Carica artefatto Pages
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./dist
-
   deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: build
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Prepara file statico
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          touch _site/.nojekyll
+
+      - name: Carica artefatto Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./_site
+
       - name: Pubblica su GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
