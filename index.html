@@ -6,12 +6,12 @@
     <title>Onde su una corda — Simulazione interattiva di fisica</title>
     <meta
       name="description"
-      content="Simulazione interattiva di fisica sulle onde meccaniche, riflessione con inversione di fase, sovrapposizione e armoniche stazionarie su una corda fissata a entrambi gli estremi."
+      content="Simulazione interattiva di fisica sulle onde meccaniche, riflessione con inversione di fase, riflessioni multiple, sovrapposizione e armoniche stazionarie su una corda fissata a entrambi gli estremi."
     />
     <meta property="og:title" content="Onde su una corda — Simulazione interattiva di fisica" />
     <meta
       property="og:description"
-      content="Esplora propagazione, riflessione con inversione di fase, interferenza costruttiva e distruttiva e condizioni di risonanza su una corda vibrante."
+      content="Esplora propagazione, riflessione singola, riflessioni multiple senza smorzamento, interferenza costruttiva e distruttiva e condizioni di risonanza su una corda vibrante."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -48,6 +48,7 @@
 
         --blue: #2563eb;
         --red: #dc2626;
+        --amber: #d97706;
         --violet: #2e1065;
         --emerald: #047857;
         --emerald-dark: #065f46;
@@ -114,7 +115,7 @@
       }
 
       .topbar-inner {
-        max-width: 1400px;
+        max-width: 1420px;
         margin: 0 auto;
         padding: 0 16px;
         height: 56px;
@@ -185,7 +186,7 @@
       .page-main {
         flex: 1;
         width: 100%;
-        max-width: 1400px;
+        max-width: 1420px;
         margin: 0 auto;
         padding: 20px 16px 28px;
         display: flex;
@@ -246,7 +247,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 8px 24px;
+        gap: 8px 20px;
         padding: 12px 16px;
         background: var(--bg-subtle);
         border-bottom: 1px solid var(--border-soft);
@@ -256,14 +257,14 @@
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 6px 16px;
+        gap: 6px 14px;
         font-size: 12px;
       }
 
       .legend-btn {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        gap: 7px;
         padding: 2px 0;
         border: none;
         background: transparent;
@@ -289,8 +290,9 @@
 
       .clock-readout {
         display: inline-flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         font-size: 12px;
         color: var(--ink-mid);
         white-space: nowrap;
@@ -310,11 +312,21 @@
         color: var(--ink-muted);
       }
 
+      .clock-ref-counter {
+        font-family: var(--font-sans);
+        font-weight: 600;
+        color: var(--accent-hover);
+      }
+
+      .clock-ref-counter.is-done {
+        color: var(--emerald);
+      }
+
       /* Canvas stage */
       .canvas-wrap {
         position: relative;
         width: 100%;
-        height: 320px;
+        height: 330px;
         user-select: none;
         touch-action: pan-y;
       }
@@ -349,9 +361,10 @@
 
       .timeline-top {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 16px;
+        gap: 8px 16px;
         font-size: 12px;
         margin-bottom: 4px;
       }
@@ -384,6 +397,28 @@
         color: var(--accent);
       }
 
+      .btn-restart-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border: 1px solid var(--border-control);
+        border-radius: 6px;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .btn-restart-outline:hover {
+        background: #eef2ff;
+        border-color: #818cf8;
+      }
+
       .timeline-track-wrap {
         position: relative;
         padding-top: 2px;
@@ -399,6 +434,16 @@
         transform: translateX(-50%);
         background: rgba(220, 38, 38, 0.45);
         border-radius: 999px;
+      }
+
+      .multi-ticks-svg {
+        pointer-events: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 4px;
+        width: 100%;
+        height: 16px;
       }
 
       .timeline-marks {
@@ -444,6 +489,54 @@
         font-size: 12px;
       }
 
+      .multi-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .multi-amp-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px 16px;
+        font-size: 12px;
+      }
+
+      .multi-amp-text {
+        color: var(--ink-mid);
+        line-height: 1.4;
+      }
+
+      .multi-amp-text strong {
+        color: var(--ink-strong);
+        font-weight: 600;
+      }
+
+      .multi-amp-state {
+        font-weight: 600;
+      }
+
+      .multi-amp-state.is-constructive {
+        color: var(--emerald);
+      }
+
+      .multi-amp-state.is-cancel {
+        color: var(--danger-mid);
+      }
+
+      .multi-amp-state.is-building {
+        color: var(--ink-muted);
+      }
+
+      .multi-amp-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
       .meter-group {
         display: flex;
         align-items: center;
@@ -465,6 +558,11 @@
         height: 6px;
         border-radius: 999px;
         overflow: hidden;
+      }
+
+      .meter-svg.is-compact {
+        width: 110px;
+        flex: none;
       }
 
       .meter-val {
@@ -635,26 +733,26 @@
       .ctrl-desc {
         font-size: 12px;
         color: var(--ink-muted);
-        line-height: 1.55;
+        line-height: 1.5;
       }
 
-      /* Segmented control */
+      /* 3-tab Segmented control */
       .segmented {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 4px;
-        padding: 4px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+        padding: 3px;
         background: var(--bg-segment);
         border-radius: 8px;
       }
 
       .seg-btn {
         min-height: 40px;
-        padding: 8px 10px;
+        padding: 6px 4px;
         border: none;
         border-radius: 6px;
         background: transparent;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 500;
         color: var(--ink-muted);
         cursor: pointer;
@@ -671,7 +769,69 @@
       .seg-btn.is-active {
         background: #ffffff;
         color: var(--ink-strong);
-        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+      }
+
+      /* Multiple reflections sub-panel (clean hairline separator, no nested card box) */
+      .multi-options {
+        padding-top: 10px;
+        border-top: 1px solid #edf1f6;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .refl-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .refl-btn {
+        min-height: 36px;
+        padding: 6px 8px;
+        border-radius: 7px;
+        border: 1px solid var(--border-control);
+        background: #ffffff;
+        color: var(--ink-mid);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .refl-btn:hover {
+        border-color: #94a3b8;
+        color: var(--ink-strong);
+        background: #f8fafc;
+      }
+
+      .refl-btn.is-active {
+        background: #eef2ff;
+        border-color: #818cf8;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .inline-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink-mid);
+        line-height: 1.4;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .inline-check input[type="checkbox"] {
+        width: 15px;
+        height: 15px;
+        margin: 1px 0 0;
+        accent-color: var(--accent);
+        cursor: pointer;
+        flex-shrink: 0;
       }
 
       /* Harmonic buttons */
@@ -881,7 +1041,7 @@
         background: var(--emerald-bg);
         color: var(--emerald-dark);
         font-size: 12px;
-        line-height: 1.4;
+        line-height: 1.42;
       }
 
       .status-box.is-off {
@@ -968,6 +1128,30 @@
         background: #f8fafc;
       }
 
+      .btn-restart-full {
+        width: 100%;
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 6px 12px;
+        border-radius: 7px;
+        border: 1px solid #c7d2fe;
+        background: #eef2ff;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease;
+      }
+
+      .btn-restart-full:hover {
+        background: #e0e7ff;
+        border-color: #818cf8;
+      }
+
       .speed-presets {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -1041,7 +1225,7 @@
       }
 
       .layer-name {
-        font-size: 14px;
+        font-size: 13.5px;
         color: var(--ink);
         white-space: nowrap;
         overflow: hidden;
@@ -1049,7 +1233,7 @@
       }
 
       .layer-tag {
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--ink-quiet);
         white-space: nowrap;
         flex-shrink: 0;
@@ -1083,7 +1267,7 @@
           padding: 12px 20px;
         }
         .canvas-wrap {
-          height: 380px;
+          height: 390px;
         }
         .canvas-hint {
           display: block;
@@ -1107,6 +1291,10 @@
         .formulas-grid {
           grid-template-columns: 1fr 1fr;
         }
+        .seg-btn {
+          font-size: 11.5px;
+          padding: 6px 6px;
+        }
       }
 
       @media (min-width: 768px) {
@@ -1128,16 +1316,16 @@
           flex: 1;
         }
         .controls-column {
-          width: 368px;
+          width: 404px;
         }
       }
 
       @media (min-width: 1280px) {
         .canvas-wrap {
-          height: 430px;
+          height: 440px;
         }
         .controls-column {
-          width: 392px;
+          width: 428px;
         }
       }
 
@@ -1160,7 +1348,7 @@
           <a href="#controlli">Controlli</a>
         </nav>
 
-        <button type="button" id="btn-top-replay" class="btn-topbar">Avvia da t = 0</button>
+        <button type="button" id="btn-top-replay" class="btn-topbar">Riparti da t = 0</button>
       </div>
     </header>
 
@@ -1174,33 +1362,48 @@
         <!-- Left Stage + Metrics -->
         <div class="stage-column">
           <section class="panel" aria-label="Area grafica della simulazione">
-            <!-- Inline clickable legend + live clock -->
+            <!-- Inline clickable legend + live clock & reflection counter -->
             <div class="legend-bar">
               <div class="legend-items">
                 <button
                   type="button"
                   class="legend-btn"
                   data-layer="incident"
-                  title="Mostra o nascondi onda incidente"
+                  title="Mostra o nascondi componente verso destra"
                 >
                   <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
                     <line x1="0" y1="5" x2="18" y2="5" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3" />
                     <polygon points="24,5 17,2 17,8" fill="#2563EB" />
                   </svg>
-                  <span>Incidente y₁</span>
+                  <span id="legend-inc-label">Incidente y₁</span>
                 </button>
 
                 <button
                   type="button"
                   class="legend-btn"
                   data-layer="reflected"
-                  title="Mostra o nascondi onda riflessa"
+                  title="Mostra o nascondi componente verso sinistra"
                 >
                   <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
                     <polygon points="0,5 7,2 7,8" fill="#DC2626" />
                     <line x1="6" y1="5" x2="24" y2="5" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
                   </svg>
-                  <span>Riflessa y₂</span>
+                  <span id="legend-ref-label">Riflessa y₂</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="legend-latest-btn"
+                  class="legend-btn"
+                  data-layer="latest"
+                  title="Mostra o nascondi l'ultima onda riflessa che avanza"
+                  hidden
+                >
+                  <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="18" y2="5" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.85" />
+                    <polygon points="24,5 17,2 17,8" fill="#D97706" />
+                  </svg>
+                  <span>Ultima riflessa</span>
                 </button>
 
                 <button
@@ -1230,6 +1433,8 @@
               </div>
 
               <div class="clock-readout mono">
+                <span id="clock-ref-counter" class="clock-ref-counter" hidden>Riflessione in corso: 0 / 5</span>
+                <span id="clock-ref-sep" class="clock-sep" aria-hidden="true" hidden>·</span>
                 <span>t = <strong id="clock-sec">0,00 s</strong></span>
                 <span class="clock-sep" aria-hidden="true">·</span>
                 <span class="clock-sub" id="clock-lv">0,00 L/v</span>
@@ -1241,15 +1446,16 @@
               <canvas
                 id="wave-canvas"
                 role="img"
-                aria-label="Simulazione vettoriale delle onde incidente, riflessa e risultante su una corda fissata in x = 0 e x = L"
+                aria-label="Simulazione vettoriale delle onde meccaniche su una corda fissata in x = 0 e x = L"
               ></canvas>
               <div class="canvas-hint" id="canvas-hint">
-                Passa il cursore sulla corda per misurare y₁ + y₂
+                Passa il cursore sulla corda per misurare la sovrapposizione
               </div>
             </div>
 
-            <!-- Bottom timeline (single mode) / superposition meter (continuous mode) -->
+            <!-- Bottom footer bar: Single / Continuous / Multiple -->
             <div class="stage-footer">
+              <!-- Single reflection footer -->
               <div id="footer-single">
                 <div class="timeline-top">
                   <label for="timeline-scrubber">Linea temporale (0 ≤ t ≤ 2L/v)</label>
@@ -1285,6 +1491,7 @@
                 </div>
               </div>
 
+              <!-- Continuous footer -->
               <div id="footer-continuous" class="continuous-bar" hidden>
                 <div class="meter-group">
                   <span class="meter-label">Fattore di sovrapposizione |cos(kL − ωt)|</span>
@@ -1295,6 +1502,54 @@
                   <span id="meter-val" class="meter-val mono">1,00</span>
                 </div>
                 <div class="shortcut-hint">Spazio: Play/Pausa · ←/→: ±Δt · R: Reset</div>
+              </div>
+
+              <!-- Multiple reflections footer -->
+              <div id="footer-multiple" class="multi-footer" hidden>
+                <div class="multi-amp-row">
+                  <div class="multi-amp-text">
+                    Ampiezza risultante:
+                    <strong id="multi-amp-inst" class="mono">0,00 A</strong>
+                    su
+                    <strong id="multi-amp-max" class="mono">6,00 A</strong>
+                    <span id="multi-amp-state" class="multi-amp-state is-building">(accumulo in corso)</span>
+                  </div>
+                  <div class="multi-amp-controls">
+                    <svg class="meter-svg is-compact" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                      <rect x="0" y="0" width="100" height="6" fill="#E2E8F0" />
+                      <rect id="multi-meter-env" x="0" y="0" width="100" height="6" fill="#C7D2FE" />
+                      <rect id="multi-meter-fill" x="0" y="0" width="0" height="6" fill="#312E81" />
+                    </svg>
+                    <button type="button" id="btn-multi-restart" class="btn-restart-outline">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                      </svg>
+                      <span>Riparti da t = 0</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="timeline-track-wrap">
+                    <svg id="multi-ticks-svg" class="multi-ticks-svg" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <input
+                      id="multi-scrubber"
+                      type="range"
+                      min="0"
+                      max="12"
+                      step="0.02"
+                      value="0"
+                      aria-label="Linea temporale riflessioni multiple"
+                      class="lab-slider timeline-slider"
+                    />
+                  </div>
+                  <div class="timeline-marks" id="multi-marks">
+                    <button type="button" class="timeline-mark-btn" id="multi-mark-start">0</button>
+                    <span class="mono" id="multi-mark-mid">Ogni L/v = 2,0 s una nuova riflessione</span>
+                    <button type="button" class="timeline-mark-btn" id="multi-mark-end">6L/v (12,0 s)</button>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
@@ -1339,16 +1594,16 @@
 
               <div id="formulas-drawer" class="formulas-grid mono" hidden>
                 <div>
-                  <span class="formula-title blue">Onda incidente (x ≤ v·t)</span>
-                  y₁(x, t) = A · sin(k·x − ω·t)
+                  <span id="f-title-1" class="formula-title blue">Onda incidente (x ≤ v·t)</span>
+                  <span id="f-body-1">y₁(x, t) = A · sin(k·x − ω·t)</span>
                 </div>
                 <div>
-                  <span class="formula-title red">Onda riflessa con inversione π (x ≥ 2L − v·t)</span>
-                  y₂(x, t) = −A · sin(k·(2L − x) − ω·t)
+                  <span id="f-title-2" class="formula-title red">Onda riflessa con inversione π (x ≥ 2L − v·t)</span>
+                  <span id="f-body-2">y₂(x, t) = −A · sin(k·(2L − x) − ω·t)</span>
                 </div>
                 <div>
-                  <span class="formula-title violet">Sovrapposizione risultante</span>
-                  y_tot(x, t) = y₁ + y₂ = 2A · sin(k(x − L)) · cos(kL − ωt)
+                  <span id="f-title-3" class="formula-title violet">Sovrapposizione risultante</span>
+                  <span id="f-body-3">y_tot(x, t) = y₁ + y₂ = 2A · sin(k(x − L)) · cos(kL − ωt)</span>
                 </div>
                 <div>
                   <span class="formula-title emerald">Parametri istantanei</span>
@@ -1375,6 +1630,30 @@
               <button type="button" id="btn-mode-continuous" class="seg-btn" aria-pressed="false">
                 Regime continuo
               </button>
+              <button type="button" id="btn-mode-multiple" class="seg-btn" aria-pressed="false">
+                Riflessioni multiple
+              </button>
+            </div>
+
+            <!-- Sub-selector shown only for "Riflessioni multiple" -->
+            <div id="multi-options" class="multi-options" hidden>
+              <div>
+                <div class="sub-row">
+                  <span>Numero massimo di riflessioni (R)</span>
+                  <span id="multi-scale-hint" class="sub-row-quiet mono">scala ±6,5 A</span>
+                </div>
+                <div class="refl-grid" role="group" aria-label="Numero di riflessioni">
+                  <button type="button" class="refl-btn" data-refl="3" aria-pressed="false">3 rifl. (2 giri)</button>
+                  <button type="button" class="refl-btn" data-refl="4" aria-pressed="false">4 rifl.</button>
+                  <button type="button" class="refl-btn is-active" data-refl="5" aria-pressed="true">5 rifl. (3 giri)</button>
+                  <button type="button" class="refl-btn" data-refl="7" aria-pressed="false">7 rifl. (4 giri)</button>
+                </div>
+              </div>
+
+              <label class="inline-check">
+                <input type="checkbox" id="chk-pause-at-r" />
+                <span id="chk-pause-label">Metti in pausa al completamento delle 5 riflessioni (t = 6L/v)</span>
+              </label>
             </div>
 
             <p id="mode-desc" class="ctrl-desc">
@@ -1499,13 +1778,21 @@
                 </svg>
               </button>
 
-              <button type="button" id="btn-reset" class="btn-icon" title="Reset a t = 0" aria-label="Ripristina tempo a zero">
+              <button type="button" id="btn-reset" class="btn-icon" title="Reset in pausa a t = 0" aria-label="Ripristina tempo a zero">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
                   <path d="M3 3v5h5" />
                 </svg>
               </button>
             </div>
+
+            <button type="button" id="btn-ctrl-restart" class="btn-restart-full" hidden>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Riparti da t = 0</span>
+            </button>
 
             <div>
               <div class="slider-label-row">
@@ -1548,9 +1835,9 @@
                     <line x1="0" y1="5" x2="20" y2="5" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3" />
                     <polygon points="26,5 19,2 19,8" fill="#2563EB" />
                   </svg>
-                  <span class="layer-name">Onda incidente</span>
+                  <span id="chk-inc-name" class="layer-name">Onda incidente</span>
                 </span>
-                <span class="layer-tag mono">y₁(x, t)</span>
+                <span id="chk-inc-tag" class="layer-tag mono">y₁(x, t)</span>
               </label>
 
               <label class="layer-row">
@@ -1560,9 +1847,21 @@
                     <polygon points="0,5 7,2 7,8" fill="#DC2626" />
                     <line x1="6" y1="5" x2="26" y2="5" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
                   </svg>
-                  <span class="layer-name">Onda riflessa</span>
+                  <span id="chk-ref-name" class="layer-name">Onda riflessa</span>
                 </span>
-                <span class="layer-tag mono">y₂(x, t)</span>
+                <span id="chk-ref-tag" class="layer-tag mono">y₂(x, t)</span>
+              </label>
+
+              <label class="layer-row" id="row-latest" hidden>
+                <span class="layer-left">
+                  <input type="checkbox" id="chk-latest" checked />
+                  <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="20" y2="5" stroke="#D97706" stroke-width="1.8" stroke-opacity="0.85" />
+                    <polygon points="26,5 19,2 19,8" fill="#D97706" />
+                  </svg>
+                  <span class="layer-name">Ultima riflessa</span>
+                </span>
+                <span id="chk-latest-tag" class="layer-tag mono">y_j</span>
               </label>
 
               <label class="layer-row">
@@ -1613,15 +1912,18 @@
 
         // === Stato simulazione ===
         const state = {
-          mode: 'single', // 'single' | 'continuous'
+          mode: 'single', // 'single' | 'continuous' | 'multiple'
           frequency: 3 * FUNDAMENTAL_FREQ, // n = 3 (0,75 Hz)
           isPlaying: true,
-          isSingleComplete: false,
+          isWindowComplete: false,
           speed: 1.0,
           t: 0,
+          maxReflections: 5, // R = 3 | 4 | 5 (default) | 7
+          pauseAtEndR: false, // spuntato di default solo per R pari
           layers: {
             incident: true,
             reflected: true,
+            latest: true,
             resultant: true,
             nodesAntinodes: true,
           },
@@ -1630,7 +1932,8 @@
         };
 
         let info = getHarmonicInfo(state.frequency);
-        let canvasSize = { width: 880, height: 420 };
+        let steadyEnvMax = computeSteadyEnvelopeMax(info.k, state.maxReflections);
+        let canvasSize = { width: 880, height: 430 };
         let lastFrameMs = null;
         let lastUiSyncMs = 0;
 
@@ -1641,6 +1944,20 @@
 
         function harmonicFreq(n) {
           return n * FUNDAMENTAL_FREQ;
+        }
+
+        function multiEndTime(R) {
+          return ((R + 1) * STRING_LENGTH) / WAVE_SPEED;
+        }
+
+        function getMultiScaleConfig(R) {
+          if (R <= 3) {
+            return { maxY: 4.5, ticks: [4, 2, -2, -4], label: '±4,5 A' };
+          }
+          if (R <= 5) {
+            return { maxY: 6.5, ticks: [6, 4, 2, -2, -4, -6], label: '±6,5 A' };
+          }
+          return { maxY: 8.5, ticks: [8, 6, 4, 2, -2, -4, -6, -8], label: '±8,5 A' };
         }
 
         function getHarmonicFractions(n) {
@@ -1704,6 +2021,7 @@
           };
         }
 
+        // Modello 2 onde (Singola riflessione & Regime continuo)
         function evaluateIncident(x, t, k, omega, mode) {
           if (mode === 'single') {
             if (x > WAVE_SPEED * t + 1e-9 || t <= 0) {
@@ -1728,7 +2046,7 @@
           };
         }
 
-        function evaluateWave(x, t, curInfo, mode) {
+        function evaluateWaveTwo(x, t, curInfo, mode) {
           const inc = evaluateIncident(x, t, curInfo.k, curInfo.omega, mode);
           const ref = evaluateReflected(x, t, curInfo.k, curInfo.omega, mode);
           return {
@@ -1740,6 +2058,89 @@
           };
         }
 
+        // Modello esatto "Riflessioni multiple" (zero smorzamento)
+        function pathDistance(j, x) {
+          if (j % 2 === 0) {
+            return j * STRING_LENGTH + x; // 2mL + x
+          }
+          return (j + 1) * STRING_LENGTH - x; // 2(m+1)L - x
+        }
+
+        function evaluateSingleJ(j, x, t, k, omega) {
+          if (t <= 0) return { value: 0, active: false };
+          const d = pathDistance(j, x);
+          if (WAVE_SPEED * t < d - 1e-9) {
+            return { value: 0, active: false };
+          }
+          const sign = j % 2 === 0 ? 1 : -1;
+          return { value: sign * AMPLITUDE * Math.sin(k * d - omega * t), active: true };
+        }
+
+        function evaluateWaveMultiple(x, t, k, omega, R) {
+          if (t <= 0) {
+            return { yDx: 0, ySx: 0, yTot: 0, hasDx: false, hasSx: false };
+          }
+          const vt = WAVE_SPEED * t;
+          let yDx = 0;
+          let ySx = 0;
+          let hasDx = false;
+          let hasSx = false;
+          for (let j = 0; j <= R; j++) {
+            const isEven = j % 2 === 0;
+            const d = isEven ? j * STRING_LENGTH + x : (j + 1) * STRING_LENGTH - x;
+            if (vt >= d - 1e-9) {
+              const val = AMPLITUDE * Math.sin(k * d - omega * t);
+              if (isEven) {
+                yDx += val;
+                hasDx = true;
+              } else {
+                ySx -= val;
+                hasSx = true;
+              }
+            }
+          }
+          return { yDx, ySx, yTot: yDx + ySx, hasDx, hasSx };
+        }
+
+        function getLatestIndex(t, R) {
+          if (t <= 0.0005) return -1;
+          return Math.min(R, Math.floor((WAVE_SPEED * t) / STRING_LENGTH));
+        }
+
+        // Ampiezza massima teorica dell'inviluppo stazionario a regime (tutte R+1 onde attive)
+        function computeSteadyEnvelopeMax(k, R) {
+          const N = 240;
+          let maxEnv = 0;
+          for (let i = 0; i <= N; i++) {
+            const x = (i / N) * STRING_LENGTH;
+            let re = 0;
+            let im = 0;
+            for (let j = 0; j <= R; j++) {
+              const isEven = j % 2 === 0;
+              const d = isEven ? j * STRING_LENGTH + x : (j + 1) * STRING_LENGTH - x;
+              const sign = isEven ? 1 : -1;
+              re += sign * Math.cos(k * d);
+              im += sign * Math.sin(k * d);
+            }
+            const mag = AMPLITUDE * Math.hypot(re, im);
+            if (mag > maxEnv) maxEnv = mag;
+          }
+          return maxEnv;
+        }
+
+        // Ampiezza massima istantanea su tutta la corda
+        function computeInstantMaxMultiple(t, k, omega, R) {
+          if (t <= 0) return 0;
+          const N = 240;
+          let maxAbs = 0;
+          for (let i = 0; i <= N; i++) {
+            const x = (i / N) * STRING_LENGTH;
+            const val = Math.abs(evaluateWaveMultiple(x, t, k, omega, R).yTot);
+            if (val > maxAbs) maxAbs = val;
+          }
+          return maxAbs;
+        }
+
         // === Riferimenti DOM ===
         const el = {
           canvasWrap: document.getElementById('canvas-wrap'),
@@ -1747,13 +2148,30 @@
           canvasHint: document.getElementById('canvas-hint'),
           clockSec: document.getElementById('clock-sec'),
           clockLv: document.getElementById('clock-lv'),
+          clockRefCounter: document.getElementById('clock-ref-counter'),
+          clockRefSep: document.getElementById('clock-ref-sep'),
+          legendIncLabel: document.getElementById('legend-inc-label'),
+          legendRefLabel: document.getElementById('legend-ref-label'),
+          legendLatestBtn: document.getElementById('legend-latest-btn'),
           footerSingle: document.getElementById('footer-single'),
           footerContinuous: document.getElementById('footer-continuous'),
+          footerMultiple: document.getElementById('footer-multiple'),
           timelineScrubber: document.getElementById('timeline-scrubber'),
           timelinePct: document.getElementById('timeline-pct'),
           btnInlineReplay: document.getElementById('btn-inline-replay'),
           meterFill: document.getElementById('meter-fill'),
           meterVal: document.getElementById('meter-val'),
+          multiAmpInst: document.getElementById('multi-amp-inst'),
+          multiAmpMax: document.getElementById('multi-amp-max'),
+          multiAmpState: document.getElementById('multi-amp-state'),
+          multiMeterEnv: document.getElementById('multi-meter-env'),
+          multiMeterFill: document.getElementById('multi-meter-fill'),
+          btnMultiRestart: document.getElementById('btn-multi-restart'),
+          multiScrubber: document.getElementById('multi-scrubber'),
+          multiTicksSvg: document.getElementById('multi-ticks-svg'),
+          multiMarkStart: document.getElementById('multi-mark-start'),
+          multiMarkMid: document.getElementById('multi-mark-mid'),
+          multiMarkEnd: document.getElementById('multi-mark-end'),
           metricN: document.getElementById('metric-n'),
           metricNSub: document.getElementById('metric-n-sub'),
           metricLambda: document.getElementById('metric-lambda'),
@@ -1764,11 +2182,22 @@
           formulasLabel: document.getElementById('formulas-label'),
           formulasChevron: document.getElementById('formulas-chevron'),
           formulasDrawer: document.getElementById('formulas-drawer'),
+          fTitle1: document.getElementById('f-title-1'),
+          fBody1: document.getElementById('f-body-1'),
+          fTitle2: document.getElementById('f-title-2'),
+          fBody2: document.getElementById('f-body-2'),
+          fTitle3: document.getElementById('f-title-3'),
+          fBody3: document.getElementById('f-body-3'),
           formulaParams: document.getElementById('formula-params'),
           modeMeta: document.getElementById('mode-meta'),
           modeDesc: document.getElementById('mode-desc'),
           btnModeSingle: document.getElementById('btn-mode-single'),
           btnModeContinuous: document.getElementById('btn-mode-continuous'),
+          btnModeMultiple: document.getElementById('btn-mode-multiple'),
+          multiOptions: document.getElementById('multi-options'),
+          multiScaleHint: document.getElementById('multi-scale-hint'),
+          chkPauseAtR: document.getElementById('chk-pause-at-r'),
+          chkPauseLabel: document.getElementById('chk-pause-label'),
           freqSlider: document.getElementById('frequency-slider'),
           freqReadout: document.getElementById('freq-readout'),
           freqTicks: document.getElementById('freq-ticks'),
@@ -1787,19 +2216,28 @@
           btnStepBack: document.getElementById('btn-step-back'),
           btnStepFwd: document.getElementById('btn-step-fwd'),
           btnReset: document.getElementById('btn-reset'),
+          btnCtrlRestart: document.getElementById('btn-ctrl-restart'),
           btnTopReplay: document.getElementById('btn-top-replay'),
           speedSlider: document.getElementById('speed-slider'),
           speedReadout: document.getElementById('speed-readout'),
           slowmoTag: document.getElementById('slowmo-tag'),
+          chkIncName: document.getElementById('chk-inc-name'),
+          chkIncTag: document.getElementById('chk-inc-tag'),
+          chkRefName: document.getElementById('chk-ref-name'),
+          chkRefTag: document.getElementById('chk-ref-tag'),
+          rowLatest: document.getElementById('row-latest'),
+          chkLatestTag: document.getElementById('chk-latest-tag'),
           nodesLayerTag: document.getElementById('nodes-layer-tag'),
           chk: {
             incident: document.getElementById('chk-incident'),
             reflected: document.getElementById('chk-reflected'),
+            latest: document.getElementById('chk-latest'),
             resultant: document.getElementById('chk-resultant'),
             nodesAntinodes: document.getElementById('chk-nodesAntinodes'),
           },
           legendBtns: Array.from(document.querySelectorAll('.legend-btn[data-layer]')),
           harmBtns: Array.from(document.querySelectorAll('.harm-btn[data-harmonic]')),
+          reflBtns: Array.from(document.querySelectorAll('.refl-btn[data-refl]')),
           speedBtns: Array.from(document.querySelectorAll('.speed-btn[data-speed]')),
           jumpBtns: Array.from(document.querySelectorAll('.timeline-mark-btn[data-jump]')),
         };
@@ -1840,8 +2278,92 @@
           });
         }
 
+        function renderMultiTimelineTicks() {
+          const ns = 'http://www.w3.org/2000/svg';
+          const R = state.maxReflections;
+          const totalSteps = R + 1;
+          el.multiTicksSvg.innerHTML = '';
+          for (let j = 1; j <= R; j++) {
+            const pct = (j / totalSteps) * 100;
+            const line = document.createElementNS(ns, 'line');
+            line.setAttribute('x1', String(pct));
+            line.setAttribute('y1', '2');
+            line.setAttribute('x2', String(pct));
+            line.setAttribute('y2', '14');
+            line.setAttribute('stroke', j % 2 === 1 ? 'rgba(220,38,38,0.45)' : 'rgba(37,99,235,0.45)');
+            line.setAttribute('stroke-width', '0.55');
+            el.multiTicksSvg.appendChild(line);
+          }
+          const tEnd = multiEndTime(R);
+          el.multiScrubber.max = String(tEnd);
+          el.multiMarkStart.textContent = '0 · Partenza';
+          el.multiMarkEnd.textContent = totalSteps + 'L/v (' + formatIt(tEnd, 1) + ' s)';
+        }
+
+        function syncStatusBox() {
+          el.statusBox.classList.toggle('is-off', !info.isResonant);
+          el.statusIconOk.hidden = !info.isResonant;
+          el.statusIconWarn.hidden = info.isResonant;
+
+          if (state.mode === 'multiple') {
+            if (info.isResonant && info.harmonicN !== null) {
+              el.statusTitle.textContent = 'In risonanza · Armonica n = ' + info.harmonicN;
+              el.statusBody.textContent =
+                'Interferenza costruttiva: tutte le riflessioni arrivano in fase e rafforzano la stessa onda stazionaria con nodi fissi ai bordi.';
+            } else {
+              el.statusTitle.textContent = 'Fuori risonanza';
+              el.statusBody.textContent =
+                'Interferenza distruttiva: le riflessioni successive su x = 0 e x = L arrivano sfasate tra loro e tendono ad annullarsi a vicenda.';
+            }
+            return;
+          }
+
+          if (info.isResonant && info.harmonicN !== null) {
+            el.statusTitle.textContent = 'In risonanza · Armonica n = ' + info.harmonicN;
+            el.statusBody.textContent =
+              info.lengthInLambdaLabel +
+              ' (' +
+              info.lambdaInLengthLabel +
+              '). Nodo fisso rispettato in x = 0.';
+          } else {
+            el.statusTitle.textContent = 'Fuori risonanza';
+            el.statusBody.textContent =
+              'L’estremo x = 0 non è compatibile con il vincolo fisso (Δy max = ' +
+              formatIt(info.leftBoundaryMaxAmp, 2) +
+              ' A).';
+          }
+        }
+
+        function syncFormulasText() {
+          if (state.mode === 'multiple') {
+            el.fTitle1.textContent = 'j pari = 2m (verso destra, v·t ≥ d_j)';
+            el.fBody1.textContent = 'd_j = 2mL + x · y_j = +A·sin(k·d_j − ω·t)';
+            el.fTitle2.textContent = 'j dispari = 2m+1 (verso sinistra, v·t ≥ d_j)';
+            el.fBody2.textContent = 'd_j = 2(m+1)L − x · y_j = −A·sin(k·d_j − ω·t)';
+            el.fTitle3.textContent = 'Somma pura (zero smorzamento)';
+            el.fBody3.textContent =
+              'y_tot(x, t) = Σ_{j=0}^{' + state.maxReflections + '} y_j(x, t) = y_dx + y_sx';
+          } else {
+            el.fTitle1.textContent = 'Onda incidente (x ≤ v·t)';
+            el.fBody1.textContent = 'y₁(x, t) = A · sin(k·x − ω·t)';
+            el.fTitle2.textContent = 'Onda riflessa con inversione π (x ≥ 2L − v·t)';
+            el.fBody2.textContent = 'y₂(x, t) = −A · sin(k·(2L − x) − ω·t)';
+            el.fTitle3.textContent = 'Sovrapposizione risultante';
+            el.fBody3.textContent = 'y_tot(x, t) = y₁ + y₂ = 2A · sin(k(x − L)) · cos(kL − ωt)';
+          }
+          el.formulaParams.textContent =
+            'k = ' +
+            formatIt(info.k, 2) +
+            ' rad/m · ω = ' +
+            formatIt(info.omega, 2) +
+            ' rad/s · T = ' +
+            formatIt(info.period, 2) +
+            ' s';
+        }
+
         function syncFrequencyUI() {
           info = getHarmonicInfo(state.frequency);
+          steadyEnvMax = computeSteadyEnvelopeMax(info.k, state.maxReflections);
           el.freqSlider.value = String(state.frequency);
           el.freqReadout.textContent = formatIt(state.frequency, 3).replace(/0$/, '') + ' Hz';
 
@@ -1862,23 +2384,7 @@
             el.ctrlRatioExact.hidden = true;
           }
 
-          el.statusBox.classList.toggle('is-off', !info.isResonant);
-          el.statusIconOk.hidden = !info.isResonant;
-          el.statusIconWarn.hidden = info.isResonant;
-          if (info.isResonant && info.harmonicN !== null) {
-            el.statusTitle.textContent = 'In risonanza · Armonica n = ' + info.harmonicN;
-            el.statusBody.textContent =
-              info.lengthInLambdaLabel +
-              ' (' +
-              info.lambdaInLengthLabel +
-              '). Nodo fisso rispettato in x = 0.';
-          } else {
-            el.statusTitle.textContent = 'Fuori risonanza';
-            el.statusBody.textContent =
-              'L’estremo x = 0 non è compatibile con il vincolo fisso (Δy max = ' +
-              formatIt(info.leftBoundaryMaxAmp, 2) +
-              ' A).';
-          }
+          syncStatusBox();
 
           // 3-column metrics strip
           if (info.harmonicN !== null) {
@@ -1904,38 +2410,86 @@
             ? 'Numero intero di semionde'
             : 'Semionde non intere';
 
-          el.formulaParams.textContent =
-            'k = ' +
-            formatIt(info.k, 2) +
-            ' rad/m · ω = ' +
-            formatIt(info.omega, 2) +
-            ' rad/s · T = ' +
-            formatIt(info.period, 2) +
-            ' s';
-
+          syncFormulasText();
           syncLayersUI();
+        }
+
+        function syncMultiOptionsUI() {
+          const R = state.maxReflections;
+          const sc = getMultiScaleConfig(R);
+          el.multiScaleHint.textContent = 'scala ' + sc.label;
+          el.reflBtns.forEach(function (btn) {
+            const val = Number(btn.getAttribute('data-refl'));
+            const active = val === R;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          el.chkPauseAtR.checked = state.pauseAtEndR;
+          el.chkPauseLabel.textContent =
+            'Metti in pausa al completamento delle ' + R + ' riflessioni (t = ' + (R + 1) + 'L/v)';
+          steadyEnvMax = computeSteadyEnvelopeMax(info.k, R);
+          renderMultiTimelineTicks();
+          syncFormulasText();
         }
 
         function syncModeUI() {
           const isSingle = state.mode === 'single';
+          const isCont = state.mode === 'continuous';
+          const isMulti = state.mode === 'multiple';
+
           el.btnModeSingle.classList.toggle('is-active', isSingle);
           el.btnModeSingle.setAttribute('aria-pressed', isSingle ? 'true' : 'false');
-          el.btnModeContinuous.classList.toggle('is-active', !isSingle);
-          el.btnModeContinuous.setAttribute('aria-pressed', !isSingle ? 'true' : 'false');
+          el.btnModeContinuous.classList.toggle('is-active', isCont);
+          el.btnModeContinuous.setAttribute('aria-pressed', isCont ? 'true' : 'false');
+          el.btnModeMultiple.classList.toggle('is-active', isMulti);
+          el.btnModeMultiple.setAttribute('aria-pressed', isMulti ? 'true' : 'false');
 
-          el.modeMeta.textContent = isSingle ? '0 ≤ t ≤ 2L/v' : 't continuo';
-          el.modeDesc.textContent = isSingle
-            ? 'Segue l’onda incidente fino a x = L, il rimbalzo invertito di π e l’arrivo a x = 0 prima di nuove riflessioni.'
-            : 'Mostra la sovrapposizione permanente tra onda incidente e riflessa su tutta la corda.';
+          el.multiOptions.hidden = !isMulti;
+          el.btnCtrlRestart.hidden = !isMulti;
+
+          if (isSingle) {
+            el.modeMeta.textContent = '0 ≤ t ≤ 2L/v';
+            el.modeDesc.textContent =
+              'Segue l’onda incidente fino a x = L, il rimbalzo invertito di π e l’arrivo a x = 0 prima di nuove riflessioni.';
+          } else if (isCont) {
+            el.modeMeta.textContent = 't continuo';
+            el.modeDesc.textContent =
+              'Mostra la sovrapposizione permanente a 2 onde (y₀ + y₁) su tutta la corda.';
+          } else {
+            el.modeMeta.textContent = 'R = ' + state.maxReflections + ' · zero smorz.';
+            el.modeDesc.textContent =
+              'Sovrapposizione pura delle riflessioni successive su x = L e x = 0 con inversione di fase e stessa ampiezza A.';
+          }
+
+          // Legend & checkbox labels
+          el.legendIncLabel.textContent = isMulti ? 'Verso destra (Σ pari)' : 'Incidente y₁';
+          el.legendRefLabel.textContent = isMulti ? 'Verso sinistra (Σ dispari)' : 'Riflessa y₂';
+          el.legendLatestBtn.hidden = !isMulti;
+
+          el.chkIncName.textContent = isMulti ? 'Verso destra (Σ pari)' : 'Onda incidente';
+          el.chkIncTag.textContent = isMulti ? 'y_dx' : 'y₁(x, t)';
+          el.chkRefName.textContent = isMulti ? 'Verso sinistra (Σ dispari)' : 'Onda riflessa';
+          el.chkRefTag.textContent = isMulti ? 'y_sx' : 'y₂(x, t)';
+          el.rowLatest.hidden = !isMulti;
+
+          el.clockRefCounter.hidden = !isMulti;
+          el.clockRefSep.hidden = !isMulti;
 
           el.footerSingle.hidden = !isSingle;
-          el.footerContinuous.hidden = isSingle;
+          el.footerContinuous.hidden = !isCont;
+          el.footerMultiple.hidden = !isMulti;
+
+          syncMultiOptionsUI();
+          syncStatusBox();
+          syncLayersUI();
           syncPlayUI();
           syncTimeUI();
         }
 
         function syncPlayUI() {
-          const showReplay = !state.isPlaying && state.isSingleComplete && state.mode === 'single';
+          const isBounded =
+            state.mode === 'single' || (state.mode === 'multiple' && state.pauseAtEndR);
+          const showReplay = !state.isPlaying && state.isWindowComplete && isBounded;
           el.iconPause.hidden = !state.isPlaying;
           el.iconPlay.hidden = state.isPlaying || showReplay;
           el.iconReplay.hidden = !showReplay;
@@ -1945,8 +2499,8 @@
               ? 'Riproduci'
               : 'Play';
 
-          el.btnInlineReplay.hidden = !(state.mode === 'single' && state.isSingleComplete);
-          el.timelinePct.hidden = state.mode === 'single' && state.isSingleComplete;
+          el.btnInlineReplay.hidden = !(state.mode === 'single' && state.isWindowComplete);
+          el.timelinePct.hidden = state.mode === 'single' && state.isWindowComplete;
         }
 
         function syncSpeedUI() {
@@ -1986,31 +2540,106 @@
             const clamped = Math.min(state.t, SINGLE_WINDOW_END);
             el.timelineScrubber.value = String(clamped);
             el.timelinePct.textContent = Math.round((clamped / SINGLE_WINDOW_END) * 100) + '%';
-          } else {
+          } else if (state.mode === 'continuous') {
             const factor = Math.abs(Math.cos(info.k * STRING_LENGTH - info.omega * state.t));
             const pct = Math.round(factor * 100);
             el.meterFill.setAttribute('width', String(pct));
             el.meterVal.textContent = formatIt(pct / 100, 2);
+          } else {
+            const R = state.maxReflections;
+            const tEnd = multiEndTime(R);
+            const allActive = state.t >= tEnd - 1e-4;
+            const latestJ = getLatestIndex(state.t, R);
+
+            if (state.t <= 0.001) {
+              el.clockRefCounter.textContent = 'Pronto · 0 / ' + R + ' rifl.';
+              el.clockRefCounter.classList.remove('is-done');
+            } else if (state.t < REFLECTION_TIME) {
+              el.clockRefCounter.textContent = 'Onda incidente · 0 / ' + R;
+              el.clockRefCounter.classList.remove('is-done');
+            } else if (!allActive) {
+              el.clockRefCounter.textContent = 'Riflessione in corso: ' + latestJ + ' / ' + R;
+              el.clockRefCounter.classList.remove('is-done');
+            } else {
+              el.clockRefCounter.textContent = 'Tutte le ' + R + ' riflessioni attive';
+              el.clockRefCounter.classList.add('is-done');
+            }
+
+            el.chkLatestTag.textContent = latestJ >= 0 ? 'y_' + latestJ : 'y_j';
+
+            const theoMax = (R + 1) * AMPLITUDE;
+            const instMax = computeInstantMaxMultiple(state.t, info.k, info.omega, R);
+            el.multiAmpInst.textContent = formatIt(instMax, 2) + ' A';
+            el.multiAmpMax.textContent = formatIt(theoMax, 2) + ' A';
+
+            const instPct = Math.min(100, (instMax / theoMax) * 100);
+            const envPct = allActive ? Math.min(100, (steadyEnvMax / theoMax) * 100) : instPct;
+            el.multiMeterFill.setAttribute('width', instPct.toFixed(1));
+            el.multiMeterEnv.setAttribute('width', envPct.toFixed(1));
+
+            el.multiAmpState.classList.remove('is-constructive', 'is-cancel', 'is-building');
+            if (!allActive) {
+              el.multiAmpState.textContent = '(accumulo in corso)';
+              el.multiAmpState.classList.add('is-building');
+            } else if (info.isResonant) {
+              el.multiAmpState.textContent = '(interferenza costruttiva)';
+              el.multiAmpState.classList.add('is-constructive');
+            } else if (steadyEnvMax / theoMax <= 0.12) {
+              el.multiAmpState.textContent = '(cancellazione)';
+              el.multiAmpState.classList.add('is-cancel');
+            } else if (steadyEnvMax / theoMax <= 0.5) {
+              el.multiAmpState.textContent = '(interferenza distruttiva)';
+              el.multiAmpState.classList.add('is-cancel');
+            } else {
+              el.multiAmpState.textContent = '(sovrapposizione parziale)';
+              el.multiAmpState.classList.add('is-building');
+            }
+
+            el.multiScrubber.value = String(Math.min(state.t, tEnd));
           }
         }
 
         // === Azioni ===
         function setMode(nextMode) {
           state.mode = nextMode;
-          if (nextMode === 'single') {
+          state.isWindowComplete = false;
+          if (nextMode === 'single' || nextMode === 'multiple') {
             state.t = 0;
-            state.isSingleComplete = false;
             state.isPlaying = true;
           } else {
-            state.isSingleComplete = false;
             state.isPlaying = true;
           }
           lastFrameMs = null;
           syncModeUI();
         }
 
+        function setMaxReflections(R) {
+          state.maxReflections = R;
+          state.pauseAtEndR = R % 2 === 0; // spuntato di default solo per R pari
+          const tEnd = multiEndTime(R);
+          if (state.mode === 'multiple' && state.pauseAtEndR && state.t >= tEnd) {
+            state.t = tEnd;
+            state.isPlaying = false;
+            state.isWindowComplete = true;
+          } else {
+            state.isWindowComplete = false;
+          }
+          el.modeMeta.textContent = 'R = ' + R + ' · zero smorz.';
+          syncMultiOptionsUI();
+          syncPlayUI();
+          syncTimeUI();
+        }
+
         function togglePlay() {
           if (state.mode === 'single' && state.t >= SINGLE_WINDOW_END - 1e-4) {
+            replay();
+            return;
+          }
+          if (
+            state.mode === 'multiple' &&
+            state.pauseAtEndR &&
+            state.t >= multiEndTime(state.maxReflections) - 1e-4
+          ) {
             replay();
             return;
           }
@@ -2022,7 +2651,7 @@
 
         function replay() {
           state.t = 0;
-          state.isSingleComplete = false;
+          state.isWindowComplete = false;
           state.isPlaying = true;
           lastFrameMs = null;
           syncPlayUI();
@@ -2031,7 +2660,7 @@
 
         function resetSim() {
           state.t = 0;
-          state.isSingleComplete = false;
+          state.isWindowComplete = false;
           state.isPlaying = false;
           lastFrameMs = null;
           syncPlayUI();
@@ -2043,9 +2672,14 @@
           lastFrameMs = null;
           if (state.mode === 'single') {
             state.t = Math.min(SINGLE_WINDOW_END, state.t + STEP_DT);
-            state.isSingleComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+            state.isWindowComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+          } else if (state.mode === 'multiple' && state.pauseAtEndR) {
+            const tEnd = multiEndTime(state.maxReflections);
+            state.t = Math.min(tEnd, state.t + STEP_DT);
+            state.isWindowComplete = state.t >= tEnd - 1e-4;
           } else {
             state.t += STEP_DT;
+            state.isWindowComplete = false;
           }
           syncPlayUI();
           syncTimeUI();
@@ -2055,16 +2689,26 @@
           state.isPlaying = false;
           lastFrameMs = null;
           state.t = Math.max(0, state.t - STEP_DT);
-          state.isSingleComplete = false;
+          state.isWindowComplete = false;
           syncPlayUI();
           syncTimeUI();
         }
 
-        function scrubTime(val) {
+        function scrubSingle(val) {
           state.isPlaying = false;
           lastFrameMs = null;
           state.t = Math.max(0, Math.min(SINGLE_WINDOW_END, val));
-          state.isSingleComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+          state.isWindowComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function scrubMulti(val) {
+          state.isPlaying = false;
+          lastFrameMs = null;
+          const tEnd = multiEndTime(state.maxReflections);
+          state.t = Math.max(0, Math.min(tEnd, val));
+          state.isWindowComplete = state.pauseAtEndR && state.t >= tEnd - 1e-4;
           syncPlayUI();
           syncTimeUI();
         }
@@ -2081,7 +2725,31 @@
         el.btnModeContinuous.addEventListener('click', function () {
           setMode('continuous');
         });
+        el.btnModeMultiple.addEventListener('click', function () {
+          setMode('multiple');
+        });
 
+        el.reflBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            setMaxReflections(Number(btn.getAttribute('data-refl')));
+          });
+        });
+
+        el.chkPauseAtR.addEventListener('change', function (e) {
+          state.pauseAtEndR = e.target.checked;
+          const tEnd = multiEndTime(state.maxReflections);
+          if (state.mode === 'multiple' && state.pauseAtEndR && state.t >= tEnd) {
+            state.t = tEnd;
+            state.isPlaying = false;
+            state.isWindowComplete = true;
+          } else {
+            state.isWindowComplete = false;
+          }
+          syncPlayUI();
+          syncTimeUI();
+        });
+
+        // Cambio frequenza: NON resetta t!
         el.harmBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.frequency = harmonicFreq(Number(btn.getAttribute('data-harmonic')));
@@ -2102,15 +2770,29 @@
         el.btnReset.addEventListener('click', resetSim);
         el.btnTopReplay.addEventListener('click', replay);
         el.btnInlineReplay.addEventListener('click', replay);
+        el.btnMultiRestart.addEventListener('click', replay);
+        el.btnCtrlRestart.addEventListener('click', replay);
 
         el.timelineScrubber.addEventListener('input', function (e) {
-          scrubTime(parseFloat(e.target.value));
+          scrubSingle(parseFloat(e.target.value));
         });
 
         el.jumpBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
-            scrubTime(parseFloat(btn.getAttribute('data-jump')));
+            scrubSingle(parseFloat(btn.getAttribute('data-jump')));
           });
+        });
+
+        el.multiScrubber.addEventListener('input', function (e) {
+          scrubMulti(parseFloat(e.target.value));
+        });
+
+        el.multiMarkStart.addEventListener('click', function () {
+          scrubMulti(0);
+        });
+
+        el.multiMarkEnd.addEventListener('click', function () {
+          scrubMulti(multiEndTime(state.maxReflections));
         });
 
         el.speedSlider.addEventListener('input', function (e) {
@@ -2170,17 +2852,21 @@
         });
 
         // === Rendering vettoriale HTML5 Canvas ===
-        function computeMetrics(width, height) {
+        function computeMetrics(width, height, maxY) {
           const compact = width < 560;
           const padLeft = compact ? 48 : 70;
           const padRight = compact ? 38 : 60;
-          const padTop = compact ? 38 : 46;
-          const padBottom = compact ? 46 : 54;
+          const padTop = compact ? 34 : 42;
+          const padBottom = compact ? 44 : 52;
           const plotW = Math.max(120, width - padLeft - padRight);
           const plotH = Math.max(120, height - padTop - padBottom);
           const midY = padTop + plotH / 2;
-          const ampScale = plotH / (2 * 2.38 * AMPLITUDE);
+          const ampScale = plotH / (2 * maxY * AMPLITUDE);
           return { width, height, padLeft, padRight, padTop, padBottom, plotW, plotH, midY, ampScale };
+        }
+
+        function currentMaxY() {
+          return state.mode === 'multiple' ? getMultiScaleConfig(state.maxReflections).maxY : 2.38;
         }
 
         function resizeCanvas() {
@@ -2205,7 +2891,7 @@
         el.canvas.addEventListener('pointermove', function (e) {
           const rect = el.canvas.getBoundingClientRect();
           const localX = e.clientX - rect.left;
-          const m = computeMetrics(canvasSize.width, canvasSize.height);
+          const m = computeMetrics(canvasSize.width, canvasSize.height, currentMaxY());
           if (localX >= m.padLeft && localX <= m.padLeft + m.plotW) {
             state.hoverX = ((localX - m.padLeft) / m.plotW) * STRING_LENGTH;
             el.canvas.classList.add('is-probing');
@@ -2306,10 +2992,10 @@
         }
 
         function drawVelocityArrow(centerX, yPx, direction, color, text) {
-          const halfLen = 21;
+          const halfLen = 20;
           const startX = centerX - direction * halfLen;
           const endX = centerX + direction * halfLen;
-          const head = 6.5;
+          const head = 6.2;
 
           ctx.save();
           ctx.strokeStyle = 'rgba(255,255,255,0.92)';
@@ -2330,82 +3016,44 @@
           ctx.fillStyle = color;
           ctx.beginPath();
           ctx.moveTo(endX + direction * 2, yPx);
-          ctx.lineTo(endX - direction * head, yPx - 4.2);
-          ctx.lineTo(endX - direction * head, yPx + 4.2);
+          ctx.lineTo(endX - direction * head, yPx - 4.0);
+          ctx.lineTo(endX - direction * head, yPx + 4.0);
           ctx.closePath();
           ctx.fill();
 
-          ctx.font = '600 10.5px "IBM Plex Mono", monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = direction === 1 ? 'bottom' : 'top';
-          const textY = direction === 1 ? yPx - 5 : yPx + 6;
-          ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-          ctx.lineWidth = 3.5;
-          ctx.lineJoin = 'round';
-          ctx.strokeText(text, centerX, textY);
-          ctx.fillStyle = color;
-          ctx.fillText(text, centerX, textY);
+          if (text) {
+            ctx.font = '600 10px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = direction === 1 ? 'bottom' : 'top';
+            const textY = direction === 1 ? yPx - 5 : yPx + 6;
+            ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+            ctx.lineWidth = 3.5;
+            ctx.lineJoin = 'round';
+            ctx.strokeText(text, centerX, textY);
+            ctx.fillStyle = color;
+            ctx.fillText(text, centerX, textY);
+          }
           ctx.restore();
         }
 
-        function drawFrame() {
-          const width = canvasSize.width;
-          const height = canvasSize.height;
-          const t = state.t;
-          const curMode = state.mode;
-          const curInfo = info;
-          const curLayers = state.layers;
-          const m = computeMetrics(width, height);
-          const compact = width < 560;
-
-          const xToPx = function (x) {
-            return m.padLeft + (x / STRING_LENGTH) * m.plotW;
-          };
-          const yToPx = function (y) {
-            return m.midY - y * m.ampScale;
-          };
-
-          ctx.clearRect(0, 0, width, height);
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, width, height);
-
-          const incFront = curMode === 'single' ? Math.min(STRING_LENGTH, WAVE_SPEED * t) : STRING_LENGTH;
-          const hasReflected = curMode === 'continuous' || t > REFLECTION_TIME;
-          const refFront = curMode === 'single' ? Math.max(0, 2 * STRING_LENGTH - WAVE_SPEED * t) : 0;
-
-          // Zona di sovrapposizione in modalità singola riflessione
-          if (curMode === 'single' && t > REFLECTION_TIME && refFront > 0.002) {
-            const rx = xToPx(refFront);
-            ctx.fillStyle = 'rgba(49, 46, 129, 0.035)';
-            ctx.fillRect(rx, m.padTop, m.padLeft + m.plotW - rx, m.plotH);
-
-            if (m.padLeft + m.plotW - rx > 108) {
-              ctx.save();
-              ctx.font = '500 10.5px "DM Sans", sans-serif';
-              ctx.fillStyle = '#4338CA';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'top';
-              ctx.fillText('Zona di sovrapposizione', (rx + m.padLeft + m.plotW) / 2, m.padTop + 6);
-              ctx.restore();
-            }
-          }
-
-          // Griglia scientifica
+        function drawBaseGrid(m, yToPx, yTicks, compact) {
           ctx.save();
-          [2, 1, -1, -2].forEach(function (yt) {
+          const maxAbsTick = Math.max.apply(null, yTicks.map(Math.abs));
+          yTicks.forEach(function (yt) {
             const py = yToPx(yt * AMPLITUDE);
-            ctx.strokeStyle = Math.abs(yt) === 2 ? '#E4E9F0' : '#EDF1F6';
+            ctx.strokeStyle = Math.abs(yt) === maxAbsTick ? '#E4E9F0' : '#EDF1F6';
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(m.padLeft, py);
             ctx.lineTo(m.padLeft + m.plotW, py);
             ctx.stroke();
 
-            ctx.fillStyle = Math.abs(yt) === 2 ? '#475569' : '#64748B';
+            ctx.fillStyle = Math.abs(yt) === maxAbsTick ? '#475569' : '#64748B';
             ctx.font = '500 10.5px "IBM Plex Mono", monospace';
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText((yt > 0 ? '+' : '−') + (Math.abs(yt) === 1 ? 'A' : '2A'), m.padLeft - (compact ? 16 : 24), py);
+            const mag = Math.abs(yt) === 1 ? 'A' : Math.abs(yt) + 'A';
+            ctx.fillText((yt > 0 ? '+' : '−') + mag, m.padLeft - (compact ? 16 : 24), py);
           });
 
           [
@@ -2454,71 +3102,477 @@
           ctx.textBaseline = 'middle';
           ctx.fillText('0', m.padLeft - (compact ? 16 : 24), m.midY);
           ctx.restore();
+        }
 
-          // Inviluppo stazionario e ventri (solo in risonanza)
-          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
-            const n = curInfo.harmonicN;
-            const envSamples = Math.max(180, Math.round(m.plotW / 2));
+        function drawStandingEnvelope(m, xToPx, yToPx, curInfo, maxAmp, isOverlappedFn) {
+          const n = curInfo.harmonicN;
+          const envSamples = Math.max(180, Math.round(m.plotW / 2));
 
-            ctx.save();
-            ctx.strokeStyle = 'rgba(49, 46, 129, 0.16)';
+          ctx.save();
+          ctx.strokeStyle = 'rgba(49, 46, 129, 0.16)';
+          ctx.lineWidth = 1.15;
+          ctx.setLineDash([3, 4]);
+          [1, -1].forEach(function (sign) {
+            ctx.beginPath();
+            for (let i = 0; i <= envSamples; i++) {
+              const x = (i / envSamples) * STRING_LENGTH;
+              const env = sign * maxAmp * Math.abs(Math.sin(curInfo.k * (x - STRING_LENGTH)));
+              const px = xToPx(x);
+              const py = yToPx(env);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          });
+          ctx.setLineDash([]);
+
+          for (let idx = 0; idx < n; idx++) {
+            const ax = ((idx + 0.5) * STRING_LENGTH) / n;
+            const px = xToPx(ax);
+            const overlapped = isOverlappedFn(ax);
+            const topPy = yToPx(maxAmp);
+            const botPy = yToPx(-maxAmp);
+
+            ctx.strokeStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.34 : 0.16) + ')';
             ctx.lineWidth = 1.15;
-            ctx.setLineDash([3, 4]);
-            [1, -1].forEach(function (sign) {
+            ctx.setLineDash([2, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, topPy + 6);
+            ctx.lineTo(px, botPy - 6);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.6 : 0.28) + ')';
+            ctx.beginPath();
+            ctx.moveTo(px, topPy + 1);
+            ctx.lineTo(px - 3.2, topPy + 6.5);
+            ctx.lineTo(px + 3.2, topPy + 6.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(px, botPy - 1);
+            ctx.lineTo(px - 3.2, botPy - 6.5);
+            ctx.lineTo(px + 3.2, botPy - 6.5);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.font = '600 10px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillStyle = 'rgba(49, 46, 129, ' + (overlapped ? 0.85 : 0.42) + ')';
+            ctx.fillText(n <= 5 ? 'V' + (idx + 1) : 'V', px, topPy - 3);
+          }
+          ctx.restore();
+        }
+
+        function drawNodesOnAxis(m, xToPx, curInfo, isOverlappedFn) {
+          const n = curInfo.harmonicN;
+          ctx.save();
+          for (let idx = 1; idx < n; idx++) {
+            const nx = (idx * STRING_LENGTH) / n;
+            const px = xToPx(nx);
+            const overlapped = isOverlappedFn(nx);
+
+            ctx.beginPath();
+            ctx.arc(px, m.midY, 6.0, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(px, m.midY, 2.6, 0, Math.PI * 2);
+            ctx.fillStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
+            ctx.fill();
+
+            ctx.font = '600 10px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+            ctx.lineWidth = 3;
+            ctx.strokeText('N' + idx, px, m.midY + 9);
+            ctx.fillStyle = overlapped ? '#065F46' : 'rgba(6, 95, 70, 0.5)';
+            ctx.fillText('N' + idx, px, m.midY + 9);
+          }
+          ctx.restore();
+        }
+
+        function drawMultipleMode(width, height, compact) {
+          const R = state.maxReflections;
+          const sc = getMultiScaleConfig(R);
+          const m = computeMetrics(width, height, sc.maxY);
+          const xToPx = function (x) {
+            return m.padLeft + (x / STRING_LENGTH) * m.plotW;
+          };
+          const yToPx = function (y) {
+            return m.midY - y * m.ampScale;
+          };
+          const t = state.t;
+          const curInfo = info;
+          const curLayers = state.layers;
+          const tEnd = multiEndTime(R);
+          const vt = WAVE_SPEED * t;
+          const latestJ = getLatestIndex(t, R);
+
+          drawBaseGrid(m, yToPx, sc.ticks, compact);
+
+          // Inviluppo teorico ±(R+1)A e ventri solo in risonanza
+          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+            const envAmp = (R + 1) * AMPLITUDE;
+            drawStandingEnvelope(m, xToPx, yToPx, curInfo, envAmp, function () {
+              return t >= REFLECTION_TIME;
+            });
+          }
+
+          const samples = Math.max(360, Math.round(m.plotW * 1.25));
+
+          // Pre-campionamento per prestazioni fluide 60fps
+          const xs = new Float64Array(samples + 1);
+          const yDxArr = new Float64Array(samples + 1);
+          const ySxArr = new Float64Array(samples + 1);
+          const yTotArr = new Float64Array(samples + 1);
+          let anyDx = false;
+          let anySx = false;
+
+          for (let i = 0; i <= samples; i++) {
+            const x = (i / samples) * STRING_LENGTH;
+            xs[i] = x;
+            const s = evaluateWaveMultiple(x, t, curInfo.k, curInfo.omega, R);
+            yDxArr[i] = s.yDx;
+            ySxArr[i] = s.ySx;
+            yTotArr[i] = s.yTot;
+            if (s.hasDx) anyDx = true;
+            if (s.hasSx) anySx = true;
+          }
+
+          // Clippa all'interno della finestra verticale del grafico
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(m.padLeft - 2, m.padTop - 4, m.plotW + 4, m.plotH + 8);
+          ctx.clip();
+
+          // 1. Somma componenti verso destra (Σ pari) — blu tratteggiata
+          if (curLayers.incident && anyDx) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(37, 99, 235, 0.72)';
+            ctx.lineWidth = 1.75;
+            ctx.setLineDash([7, 5]);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            const maxX = Math.min(STRING_LENGTH, vt);
+            for (let i = 0; i <= samples; i++) {
+              if (xs[i] > maxX + 1e-6) break;
+              const px = xToPx(xs[i]);
+              const py = yToPx(yDxArr[i]);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 2. Somma componenti verso sinistra (Σ dispari) — rossa tratteggiata
+          if (curLayers.reflected && anySx) {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.72)';
+            ctx.lineWidth = 1.75;
+            ctx.setLineDash([7, 5]);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            const minX = t < 2 * REFLECTION_TIME ? Math.max(0, 2 * STRING_LENGTH - vt) : 0;
+            let started = false;
+            for (let i = 0; i <= samples; i++) {
+              if (xs[i] < minX - 1e-6) continue;
+              const px = xToPx(xs[i]);
+              const py = yToPx(ySxArr[i]);
+              if (!started) {
+                ctx.moveTo(px, py);
+                started = true;
+              } else {
+                ctx.lineTo(px, py);
+              }
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3. Ultima onda riflessa y_j (linea sottile semitrasparente ambra + freccia sul fronte d'onda)
+          if (curLayers.latest && latestJ >= 0) {
+            const isEven = latestJ % 2 === 0;
+            const advancing = t < tEnd - 1e-4;
+            const progressInLeg = Math.min(STRING_LENGTH, Math.max(0, vt - latestJ * STRING_LENGTH));
+            const minX = isEven ? 0 : STRING_LENGTH - progressInLeg;
+            const maxX = isEven ? progressInLeg : STRING_LENGTH;
+            const frontX = isEven ? maxX : minX;
+
+            if (maxX - minX > 0.002) {
+              // Hairline verticale sul fronte che avanza
+              if (advancing && frontX > 0.004 && frontX < STRING_LENGTH - 0.004) {
+                const fx = xToPx(frontX);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(217, 119, 6, 0.34)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(fx, m.padTop + 16);
+                ctx.lineTo(fx, m.padTop + m.plotH);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              ctx.save();
+              ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
+              ctx.lineWidth = 1.9;
+              ctx.lineJoin = 'round';
+              ctx.lineCap = 'round';
               ctx.beginPath();
-              for (let i = 0; i <= envSamples; i++) {
-                const x = (i / envSamples) * STRING_LENGTH;
-                const env = sign * 2 * AMPLITUDE * Math.abs(Math.sin(curInfo.k * (x - STRING_LENGTH)));
+              const count = Math.max(2, Math.round(((maxX - minX) / STRING_LENGTH) * samples));
+              for (let i = 0; i <= count; i++) {
+                const x = minX + (i / count) * (maxX - minX);
+                const d = pathDistance(latestJ, x);
+                const sign = isEven ? 1 : -1;
+                const yj = sign * AMPLITUDE * Math.sin(curInfo.k * d - curInfo.omega * t);
                 const px = xToPx(x);
-                const py = yToPx(env);
+                const py = yToPx(yj);
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
               }
               ctx.stroke();
-            });
-            ctx.setLineDash([]);
 
-            for (let idx = 0; idx < n; idx++) {
-              const ax = ((idx + 0.5) * STRING_LENGTH) / n;
-              const px = xToPx(ax);
-              const overlapped = curMode === 'continuous' || (hasReflected && ax >= refFront);
-              const topPy = yToPx(2 * AMPLITUDE);
-              const botPy = yToPx(-2 * AMPLITUDE);
+              // Pallino + freccia direzionale sul fronte che avanza
+              if (advancing && frontX > 0.004 && frontX < STRING_LENGTH - 0.004) {
+                const fx = xToPx(frontX);
+                ctx.beginPath();
+                ctx.arc(fx, m.midY, 4.4, 0, Math.PI * 2);
+                ctx.fillStyle = '#D97706';
+                ctx.fill();
+                ctx.lineWidth = 1.6;
+                ctx.strokeStyle = '#FFFFFF';
+                ctx.stroke();
 
-              ctx.strokeStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.42 : 0.18) + ')';
-              ctx.lineWidth = 1.25;
-              ctx.setLineDash([2, 3]);
-              ctx.beginPath();
-              ctx.moveTo(px, topPy + 6);
-              ctx.lineTo(px, botPy - 6);
-              ctx.stroke();
-              ctx.setLineDash([]);
-
-              ctx.fillStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.65 : 0.3) + ')';
-              ctx.beginPath();
-              ctx.moveTo(px, topPy + 1);
-              ctx.lineTo(px - 3.5, topPy + 7);
-              ctx.lineTo(px + 3.5, topPy + 7);
-              ctx.closePath();
-              ctx.fill();
-
-              ctx.beginPath();
-              ctx.moveTo(px, botPy - 1);
-              ctx.lineTo(px - 3.5, botPy - 7);
-              ctx.lineTo(px + 3.5, botPy - 7);
-              ctx.closePath();
-              ctx.fill();
-
-              ctx.font = '600 10px "IBM Plex Mono", monospace';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'bottom';
-              ctx.fillStyle = 'rgba(49, 46, 129, ' + (overlapped ? 0.85 : 0.42) + ')';
-              ctx.fillText(n <= 5 ? 'V' + (idx + 1) : 'V', px, topPy - 3);
+                const dir = isEven ? 1 : -1;
+                const arrowCenterX = Math.max(
+                  m.padLeft + 28,
+                  Math.min(m.padLeft + m.plotW - 28, fx - dir * 24)
+                );
+                drawVelocityArrow(arrowCenterX, m.midY - (isEven ? 18 : -18), dir, '#B45309', 'y_' + latestJ);
+              } else {
+                // Tutte attive: freccia discreta che mostra il verso di y_R
+                const dir = isEven ? 1 : -1;
+                const margin = STRING_LENGTH * 0.1;
+                const span = STRING_LENGTH - 2 * margin;
+                const rawX = isEven
+                  ? ((t * WAVE_SPEED * 0.4 + 0.3) % span) + margin
+                  : STRING_LENGTH - margin - ((t * WAVE_SPEED * 0.4 + 0.3) % span);
+                drawVelocityArrow(
+                  xToPx(rawX),
+                  m.midY + (isEven ? -22 : 22),
+                  dir,
+                  '#B45309',
+                  'y_' + latestJ
+                );
+              }
+              ctx.restore();
             }
+          }
+
+          // 4. Onda risultante y_tot — linea continua spessa scura
+          if (curLayers.resultant) {
+            const buildTot = function () {
+              ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const px = xToPx(xs[i]);
+                const py = yToPx(yTotArr[i]);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+            };
+
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = 'rgba(67, 56, 202, 0.16)';
+            ctx.lineWidth = 7.5;
+            buildTot();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#2E1065';
+            ctx.lineWidth = 3.4;
+            buildTot();
+            ctx.stroke();
             ctx.restore();
           }
 
-          // Linee verticali dei fronti d'onda
+          ctx.restore(); // fine clip
+
+          // Leggero anello d'impulso a ogni rimbalzo su x = L (j dispari) o x = 0 (j pari >= 2)
+          for (let j = 1; j <= R; j++) {
+            const tBounce = (j * STRING_LENGTH) / WAVE_SPEED;
+            if (t >= tBounce && t <= tBounce + 0.55) {
+              const p = (t - tBounce) / 0.55;
+              const alpha = Math.max(0, 1 - p);
+              const isRightWall = j % 2 === 1;
+              const bx = xToPx(isRightWall ? STRING_LENGTH : 0);
+              ctx.save();
+              ctx.strokeStyle = isRightWall
+                ? 'rgba(220, 38, 38, ' + alpha * 0.65 + ')'
+                : 'rgba(37, 99, 235, ' + alpha * 0.65 + ')';
+              ctx.lineWidth = 1.8;
+              ctx.beginPath();
+              ctx.arc(bx, m.midY, 7 + p * 28, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // Nodi fissi sull'asse y = 0 (solo in risonanza)
+          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+            drawNodesOnAxis(m, xToPx, curInfo, function () {
+              return t >= REFLECTION_TIME;
+            });
+          }
+
+          // Due muri fissi puliti in x = 0 e x = L (NESSUN oscillatore/pistoncino sul bordo)
+          const wallH = Math.min(m.plotH, 200);
+          const wallW = compact ? 12 : 16;
+          drawWallClamp(xToPx(0), m.midY, 'left', wallH, wallW, 'x = 0', false);
+          drawWallClamp(xToPx(STRING_LENGTH), m.midY, 'right', wallH, wallW, 'x = L', false);
+
+          // Sonda interattiva al passaggio del cursore
+          if (state.hoverX !== null && state.hoverX >= 0 && state.hoverX <= STRING_LENGTH) {
+            const hx = state.hoverX;
+            const px = xToPx(hx);
+            const sample = evaluateWaveMultiple(hx, t, curInfo.k, curInfo.omega, R);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, m.padTop);
+            ctx.lineTo(px, m.padTop + m.plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (curLayers.incident && sample.hasDx) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.yDx), 4.0, 0, Math.PI * 2);
+              ctx.fillStyle = '#2563EB';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            if (curLayers.reflected && sample.hasSx) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.ySx), 4.0, 0, Math.PI * 2);
+              ctx.fillStyle = '#DC2626';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+            }
+            if (curLayers.resultant) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.yTot), 5.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#2E1065';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            }
+
+            const boxW = 160;
+            const boxH = 78;
+            const preferRight = px + 14 + boxW < m.padLeft + m.plotW;
+            const bx = preferRight ? px + 12 : px - boxW - 12;
+            const by = m.padTop + m.plotH - boxH - 10;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 1;
+            drawRoundedRect(bx, by, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('x = ' + formatIt(hx / STRING_LENGTH, 2) + ' L', bx + 10, by + 8);
+
+            ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#1D4ED8';
+            ctx.fillText(
+              'y_dx = ' + (sample.yDx >= 0 ? '+' : '−') + formatIt(Math.abs(sample.yDx), 2) + ' A',
+              bx + 10,
+              by + 26
+            );
+
+            ctx.fillStyle = '#B91C1C';
+            ctx.fillText(
+              'y_sx = ' + (sample.ySx >= 0 ? '+' : '−') + formatIt(Math.abs(sample.ySx), 2) + ' A',
+              bx + 10,
+              by + 42
+            );
+
+            ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#2E1065';
+            ctx.fillText(
+              'ytot = ' + (sample.yTot >= 0 ? '+' : '−') + formatIt(Math.abs(sample.yTot), 2) + ' A',
+              bx + 10,
+              by + 58
+            );
+            ctx.restore();
+          }
+        }
+
+        function drawTwoWaveMode(width, height, compact) {
+          const m = computeMetrics(width, height, 2.38);
+          const t = state.t;
+          const curMode = state.mode;
+          const curInfo = info;
+          const curLayers = state.layers;
+
+          const xToPx = function (x) {
+            return m.padLeft + (x / STRING_LENGTH) * m.plotW;
+          };
+          const yToPx = function (y) {
+            return m.midY - y * m.ampScale;
+          };
+
+          const incFront = curMode === 'single' ? Math.min(STRING_LENGTH, WAVE_SPEED * t) : STRING_LENGTH;
+          const hasReflected = curMode === 'continuous' || t > REFLECTION_TIME;
+          const refFront = curMode === 'single' ? Math.max(0, 2 * STRING_LENGTH - WAVE_SPEED * t) : 0;
+
+          if (curMode === 'single' && t > REFLECTION_TIME && refFront > 0.002) {
+            const rx = xToPx(refFront);
+            ctx.fillStyle = 'rgba(49, 46, 129, 0.035)';
+            ctx.fillRect(rx, m.padTop, m.padLeft + m.plotW - rx, m.plotH);
+
+            if (m.padLeft + m.plotW - rx > 108) {
+              ctx.save();
+              ctx.font = '500 10.5px "DM Sans", sans-serif';
+              ctx.fillStyle = '#4338CA';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText('Zona di sovrapposizione', (rx + m.padLeft + m.plotW) / 2, m.padTop + 6);
+              ctx.restore();
+            }
+          }
+
+          drawBaseGrid(m, yToPx, [2, 1, -1, -2], compact);
+
+          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+            drawStandingEnvelope(m, xToPx, yToPx, curInfo, 2 * AMPLITUDE, function (ax) {
+              return curMode === 'continuous' || (hasReflected && ax >= refFront);
+            });
+          }
+
           if (curMode === 'single' && t > 0.005 && incFront < STRING_LENGTH - 0.002) {
             const fx = xToPx(incFront);
             ctx.save();
@@ -2559,7 +3613,7 @@
 
           const samples = Math.max(360, Math.round(m.plotW * 1.25));
 
-          // 1. Onda incidente y1 (blu tratteggiata)
+          // 1. Onda incidente y1
           if (curLayers.incident && (curMode === 'continuous' || t > 0.0005)) {
             ctx.save();
             ctx.strokeStyle = '#2563EB';
@@ -2607,7 +3661,7 @@
             ctx.restore();
           }
 
-          // 2. Onda riflessa y2 (rossa tratteggiata)
+          // 2. Onda riflessa y2
           if (curLayers.reflected && hasReflected) {
             ctx.save();
             ctx.strokeStyle = '#DC2626';
@@ -2662,7 +3716,7 @@
             ctx.restore();
           }
 
-          // 3. Onda risultante y_tot (continua spessa viola/nera)
+          // 3. Onda risultante y_tot
           if (curLayers.resultant) {
             const buildPath = function () {
               ctx.beginPath();
@@ -2692,7 +3746,7 @@
             ctx.restore();
           }
 
-          // Impulso visivo alla riflessione in x = L (t ≈ L/v)
+          // Impulso alla riflessione in x = L
           if (curMode === 'single' && t >= REFLECTION_TIME && t <= REFLECTION_TIME + 0.85) {
             const progress = (t - REFLECTION_TIME) / 0.85;
             const alpha = Math.max(0, 1 - progress);
@@ -2724,80 +3778,26 @@
             ctx.restore();
           }
 
-          // Nodi fissi sull'asse y = 0 (solo in risonanza)
           if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
-            const n = curInfo.harmonicN;
-            ctx.save();
-            for (let idx = 1; idx < n; idx++) {
-              const nx = (idx * STRING_LENGTH) / n;
-              const px = xToPx(nx);
-              const overlapped = curMode === 'continuous' || (hasReflected && nx >= refFront);
-
-              ctx.beginPath();
-              ctx.arc(px, m.midY, 6.2, 0, Math.PI * 2);
-              ctx.fillStyle = '#FFFFFF';
-              ctx.fill();
-              ctx.lineWidth = 2;
-              ctx.strokeStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.arc(px, m.midY, 2.7, 0, Math.PI * 2);
-              ctx.fillStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
-              ctx.fill();
-
-              ctx.font = '600 10px "IBM Plex Mono", monospace';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'top';
-              ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-              ctx.lineWidth = 3;
-              ctx.strokeText('N' + idx, px, m.midY + 9);
-              ctx.fillStyle = overlapped ? '#065F46' : 'rgba(6, 95, 70, 0.5)';
-              ctx.fillText('N' + idx, px, m.midY + 9);
-            }
-            ctx.restore();
+            drawNodesOnAxis(m, xToPx, curInfo, function (nx) {
+              return curMode === 'continuous' || (hasReflected && nx >= refFront);
+            });
           }
 
           const showLeftMismatch =
             !curInfo.isResonant &&
             (curMode === 'continuous' || t >= SINGLE_WINDOW_END - 0.02);
 
-          // Vincoli fissi in x = 0 e x = L
           const wallH = Math.min(m.plotH, 168);
           const wallW = compact ? 12 : 16;
           drawWallClamp(xToPx(0), m.midY, 'left', wallH, wallW, 'x = 0', showLeftMismatch);
           drawWallClamp(xToPx(STRING_LENGTH), m.midY, 'right', wallH, wallW, 'x = L', false);
 
-          // Punto sorgente in x = 0 durante il transitorio (0 < t < 2L/v)
-          if (curMode === 'single' && t > 0.005 && t < SINGLE_WINDOW_END - 0.02 && curLayers.resultant) {
-            const y0 = evaluateWave(0, t, curInfo, curMode).yTot;
-            const p0x = xToPx(0);
-            const p0y = yToPx(y0);
-            ctx.save();
-            ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([2, 2]);
-            ctx.beginPath();
-            ctx.moveTo(p0x, m.midY);
-            ctx.lineTo(p0x, p0y);
-            ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.beginPath();
-            ctx.arc(p0x, p0y, 4.4, 0, Math.PI * 2);
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#2563EB';
-            ctx.stroke();
-            ctx.restore();
-          }
-
-          // Segnalazione incompatibilità al vincolo fisso x = 0 (fuori risonanza)
           if (showLeftMismatch) {
             const p0x = xToPx(0);
             const envTop = yToPx(curInfo.leftBoundaryMaxAmp);
             const envBot = yToPx(-curInfo.leftBoundaryMaxAmp);
-            const y0 = evaluateWave(0, t, curInfo, curMode).yTot;
+            const y0 = evaluateWaveTwo(0, t, curInfo, curMode).yTot;
             const p0y = yToPx(y0);
 
             ctx.save();
@@ -2849,11 +3849,10 @@
             ctx.restore();
           }
 
-          // Sonda interattiva al passaggio del cursore
           if (state.hoverX !== null && state.hoverX >= 0 && state.hoverX <= STRING_LENGTH) {
             const hx = state.hoverX;
             const px = xToPx(hx);
-            const sample = evaluateWave(hx, t, curInfo, curMode);
+            const sample = evaluateWaveTwo(hx, t, curInfo, curMode);
 
             ctx.save();
             ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
@@ -2938,6 +3937,21 @@
           }
         }
 
+        function drawFrame() {
+          const width = canvasSize.width;
+          const height = canvasSize.height;
+          const compact = width < 560;
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+
+          if (state.mode === 'multiple') {
+            drawMultipleMode(width, height, compact);
+          } else {
+            drawTwoWaveMode(width, height, compact);
+          }
+        }
+
         // === Loop principale 60fps ===
         function loop(nowMs) {
           if (state.isPlaying) {
@@ -2950,7 +3964,24 @@
               const next = state.t + dt;
               if (next >= SINGLE_WINDOW_END) {
                 state.t = SINGLE_WINDOW_END;
-                state.isSingleComplete = true;
+                state.isWindowComplete = true;
+                state.isPlaying = false;
+                lastFrameMs = null;
+                syncPlayUI();
+                syncTimeUI();
+              } else {
+                state.t = next;
+                if (nowMs - lastUiSyncMs >= 45) {
+                  lastUiSyncMs = nowMs;
+                  syncTimeUI();
+                }
+              }
+            } else if (state.mode === 'multiple') {
+              const tEnd = multiEndTime(state.maxReflections);
+              const next = state.t + dt;
+              if (state.pauseAtEndR && next >= tEnd) {
+                state.t = tEnd;
+                state.isWindowComplete = true;
                 state.isPlaying = false;
                 lastFrameMs = null;
                 syncPlayUI();

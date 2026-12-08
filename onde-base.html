@@ -1,0 +1,2987 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Onde su una corda — Simulazione interattiva di fisica</title>
+    <meta
+      name="description"
+      content="Simulazione interattiva di fisica sulle onde meccaniche, riflessione con inversione di fase, sovrapposizione e armoniche stazionarie su una corda fissata a entrambi gli estremi."
+    />
+    <meta property="og:title" content="Onde su una corda — Simulazione interattiva di fisica" />
+    <meta
+      property="og:description"
+      content="Esplora propagazione, riflessione con inversione di fase, interferenza costruttiva e distruttiva e condizioni di risonanza su una corda vibrante."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --bg-page: #f6f7fa;
+        --bg-surface: #ffffff;
+        --bg-subtle: #fafbfd;
+        --bg-segment: #f1f4f8;
+
+        --border: #dce2ea;
+        --border-soft: #e7ecf2;
+        --border-control: #d8dee7;
+
+        --ink-strong: #0f172a;
+        --ink: #1e293b;
+        --ink-mid: #334155;
+        --ink-muted: #526071;
+        --ink-quiet: #64748b;
+
+        --accent: #1e1b4b;
+        --accent-hover: #312e81;
+        --focus: #3730a3;
+
+        --blue: #2563eb;
+        --red: #dc2626;
+        --violet: #2e1065;
+        --emerald: #047857;
+        --emerald-dark: #065f46;
+        --emerald-bg: #ecfdf5;
+        --emerald-border: #a7f3d0;
+        --danger-dark: #991b1b;
+        --danger-mid: #b91c1c;
+        --danger-bg: #fef2f2;
+        --danger-border: #fecaca;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        font-family: var(--font-sans);
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg-page);
+        color: #111827;
+      }
+
+      ::selection {
+        background: rgba(67, 56, 202, 0.15);
+        color: #1e1b4b;
+      }
+
+      h1,
+      h2,
+      h3,
+      .font-display {
+        font-family: var(--font-display);
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+      }
+
+      button,
+      input {
+        font-family: inherit;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top bar */
+      .topbar {
+        background: var(--bg-surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 16px;
+        height: 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ink-strong);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .topnav {
+        display: none;
+        align-items: center;
+        gap: 24px;
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .topnav a {
+        color: var(--ink-muted);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: color 150ms ease;
+      }
+
+      .topnav a:hover {
+        color: var(--ink-strong);
+      }
+
+      .btn-topbar {
+        padding: 8px 16px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #ffffff;
+        background: var(--accent);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-topbar:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-topbar:focus-visible,
+      button:focus-visible,
+      input[type="checkbox"]:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      /* Main layout */
+      .page-main {
+        flex: 1;
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px 16px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .page-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .page-heading h1 {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ink-strong);
+        text-wrap: balance;
+      }
+
+      .page-heading p {
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+
+      .workspace {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .stage-column {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .controls-column {
+        width: 100%;
+        flex-shrink: 0;
+      }
+
+      /* Card container */
+      .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      /* Legend bar */
+      .legend-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 24px;
+        padding: 12px 16px;
+        background: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .legend-items {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        font-size: 12px;
+      }
+
+      .legend-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 0;
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink);
+        cursor: pointer;
+        white-space: nowrap;
+        border-radius: 4px;
+        transition: opacity 150ms ease;
+      }
+
+      .legend-btn.is-dimmed {
+        opacity: 0.5;
+        color: var(--ink-quiet);
+      }
+
+      .legend-btn.is-hidden {
+        opacity: 0.38;
+        color: var(--ink-quiet);
+        text-decoration: line-through;
+      }
+
+      .clock-readout {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--ink-mid);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .clock-readout strong {
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .clock-sep {
+        color: #cbd5e1;
+      }
+
+      .clock-sub {
+        color: var(--ink-muted);
+      }
+
+      /* Canvas stage */
+      .canvas-wrap {
+        position: relative;
+        width: 100%;
+        height: 320px;
+        user-select: none;
+        touch-action: pan-y;
+      }
+
+      .canvas-wrap canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: default;
+      }
+
+      .canvas-wrap canvas.is-probing {
+        cursor: crosshair;
+      }
+
+      .canvas-hint {
+        display: none;
+        pointer-events: none;
+        position: absolute;
+        bottom: 8px;
+        right: 12px;
+        font-size: 11px;
+        color: var(--ink-quiet);
+      }
+
+      /* Timeline / interference footer */
+      .stage-footer {
+        padding: 12px 16px;
+        background: var(--bg-subtle);
+        border-top: 1px solid var(--border-soft);
+      }
+
+      .timeline-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        font-size: 12px;
+        margin-bottom: 4px;
+      }
+
+      .timeline-top label {
+        font-weight: 500;
+        color: var(--ink-mid);
+      }
+
+      .timeline-pct {
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .btn-replay-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent-hover);
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn-replay-inline:hover {
+        color: var(--accent);
+      }
+
+      .timeline-track-wrap {
+        position: relative;
+        padding-top: 2px;
+      }
+
+      .timeline-mid-marker {
+        pointer-events: none;
+        position: absolute;
+        left: 50%;
+        top: 6px;
+        bottom: 6px;
+        width: 2px;
+        transform: translateX(-50%);
+        background: rgba(220, 38, 38, 0.45);
+        border-radius: 999px;
+      }
+
+      .timeline-marks {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+        color: var(--ink-quiet);
+        margin-top: 2px;
+      }
+
+      .timeline-mark-btn {
+        border: none;
+        background: transparent;
+        padding: 0;
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+        color: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: color 150ms ease;
+      }
+
+      .timeline-mark-btn:hover {
+        color: var(--ink-strong);
+      }
+
+      .timeline-mark-btn.is-reflect {
+        color: var(--danger-mid);
+        font-weight: 500;
+      }
+
+      .timeline-mark-btn.is-reflect:hover {
+        color: #7f1d1d;
+      }
+
+      .continuous-bar {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 12px;
+      }
+
+      .meter-group {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .meter-label {
+        font-weight: 500;
+        color: var(--ink-mid);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .meter-svg {
+        flex: 1;
+        max-width: 220px;
+        height: 6px;
+        border-radius: 999px;
+        overflow: hidden;
+      }
+
+      .meter-val {
+        color: var(--ink-strong);
+        font-weight: 500;
+        width: 40px;
+        text-align: right;
+        flex-shrink: 0;
+      }
+
+      .shortcut-hint {
+        font-size: 11px;
+        color: var(--ink-quiet);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* Didactic panel (3 clean columns + collapsible formulas) */
+      .metrics-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .metric-cell {
+        padding: 16px;
+        border-bottom: 1px solid var(--border-soft);
+      }
+
+      .metric-cell:last-child {
+        border-bottom: none;
+      }
+
+      .metric-kicker {
+        font-size: 12px;
+        color: var(--ink-quiet);
+      }
+
+      .metric-value {
+        margin-top: 4px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .metric-value.is-resonant {
+        color: var(--emerald);
+      }
+
+      .metric-value.is-off {
+        color: var(--danger-mid);
+      }
+
+      .metric-sub {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--ink-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .formulas-bar {
+        padding: 12px 20px;
+        background: var(--bg-subtle);
+        border-top: 1px solid var(--border-soft);
+      }
+
+      .formulas-toggle {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 4px 0;
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-mid);
+        text-align: left;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .formulas-toggle:hover {
+        color: var(--ink-strong);
+      }
+
+      .formulas-toggle-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--ink-muted);
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+
+      .formulas-grid {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-soft);
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 10px 24px;
+        font-size: 12px;
+        color: var(--ink);
+      }
+
+      .formula-title {
+        display: block;
+        font-family: var(--font-sans);
+        font-weight: 500;
+        margin-bottom: 2px;
+      }
+
+      .formula-title.blue {
+        color: var(--blue);
+      }
+
+      .formula-title.red {
+        color: var(--red);
+      }
+
+      .formula-title.violet {
+        color: var(--violet);
+      }
+
+      .formula-title.emerald {
+        color: var(--emerald);
+      }
+
+      /* Right Control Panel */
+      .ctrl-section {
+        padding: 20px;
+        border-bottom: 1px solid var(--border-soft);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .ctrl-section:last-child {
+        border-bottom: none;
+      }
+
+      .ctrl-section.gap-md {
+        gap: 16px;
+      }
+
+      .ctrl-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .ctrl-header h2 {
+        font-size: 15px;
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .ctrl-meta {
+        font-size: 12px;
+        color: var(--ink-quiet);
+        white-space: nowrap;
+      }
+
+      .ctrl-desc {
+        font-size: 12px;
+        color: var(--ink-muted);
+        line-height: 1.55;
+      }
+
+      /* Segmented control */
+      .segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        background: var(--bg-segment);
+        border-radius: 8px;
+      }
+
+      .seg-btn {
+        min-height: 40px;
+        padding: 8px 10px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .seg-btn:hover {
+        color: var(--ink-strong);
+      }
+
+      .seg-btn.is-active {
+        background: #ffffff;
+        color: var(--ink-strong);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      }
+
+      /* Harmonic buttons */
+      .sub-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--ink-muted);
+        margin-bottom: 6px;
+      }
+
+      .sub-row-quiet {
+        font-size: 11px;
+      }
+
+      .harmonics-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+
+      .harm-btn {
+        min-height: 42px;
+        padding: 6px 4px;
+        border-radius: 8px;
+        border: 1px solid var(--border-control);
+        background: #ffffff;
+        color: var(--ink);
+        text-align: center;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .harm-btn:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+      }
+
+      .harm-btn.is-active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .harm-btn .harm-n {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .harm-btn .harm-f {
+        display: block;
+        font-size: 10px;
+        margin-top: 2px;
+        color: var(--ink-quiet);
+      }
+
+      .harm-btn.is-active .harm-f {
+        color: #c7d2fe;
+      }
+
+      /* Sliders */
+      .slider-label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .slider-label-row label {
+        font-weight: 500;
+        color: var(--ink-mid);
+      }
+
+      .slider-val-lg {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .slider-val-sm {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .slowmo-tag {
+        font-family: var(--font-sans);
+        font-weight: 400;
+        color: var(--ink-muted);
+      }
+
+      input[type="range"].lab-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 22px;
+        margin: 2px 0 0;
+        background: transparent;
+        cursor: pointer;
+        position: relative;
+        z-index: 2;
+      }
+
+      input[type="range"].lab-slider:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+        border-radius: 6px;
+      }
+
+      input[type="range"].lab-slider::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 999px;
+        background: #d8dee7;
+      }
+
+      input[type="range"].lab-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        margin-top: -6px;
+        border-radius: 999px;
+        background: var(--accent);
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+        transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
+      }
+
+      input[type="range"].lab-slider:hover::-webkit-slider-thumb {
+        transform: scale(1.12);
+        background: var(--focus);
+      }
+
+      input[type="range"].lab-slider::-moz-range-track {
+        height: 4px;
+        border-radius: 999px;
+        background: #d8dee7;
+      }
+
+      input[type="range"].lab-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: var(--accent);
+        border: 2px solid #ffffff;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.28);
+      }
+
+      input[type="range"].lab-slider.timeline-slider::-webkit-slider-thumb {
+        width: 14px;
+        height: 14px;
+        margin-top: -5px;
+        background: var(--accent-hover);
+      }
+
+      input[type="range"].lab-slider.timeline-slider::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        background: var(--accent-hover);
+      }
+
+      .ticks-svg {
+        width: 100%;
+        height: 20px;
+        margin-top: -6px;
+        overflow: visible;
+        display: block;
+      }
+
+      .ratio-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        border-top: 1px solid #edf1f6;
+        padding-top: 10px;
+        margin-top: 6px;
+        margin-bottom: 8px;
+      }
+
+      .ratio-row span:first-child {
+        color: var(--ink-muted);
+      }
+
+      .ratio-val {
+        font-weight: 600;
+        color: var(--ink-strong);
+      }
+
+      .ratio-exact {
+        color: var(--emerald);
+        font-weight: 500;
+      }
+
+      .status-box {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--emerald-border);
+        background: var(--emerald-bg);
+        color: var(--emerald-dark);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .status-box.is-off {
+        border-color: var(--danger-border);
+        background: var(--danger-bg);
+        color: var(--danger-dark);
+      }
+
+      .status-box svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .status-title {
+        font-weight: 600;
+      }
+
+      .status-body {
+        margin-top: 2px;
+        color: var(--emerald);
+      }
+
+      .status-box.is-off .status-body {
+        color: var(--danger-mid);
+      }
+
+      /* Playback buttons */
+      .playback-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-play {
+        flex: 1;
+        min-height: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border: none;
+        border-radius: 8px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 150ms ease;
+      }
+
+      .btn-play:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-icon {
+        min-height: 42px;
+        min-width: 42px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 0;
+        border-radius: 8px;
+        border: 1px solid var(--border-control);
+        background: #ffffff;
+        color: var(--ink);
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background-color 140ms ease;
+      }
+
+      .btn-icon.is-step {
+        padding: 0 12px;
+        font-size: 12px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .btn-icon:hover {
+        background: #f8fafc;
+      }
+
+      .speed-presets {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .speed-btn {
+        min-height: 34px;
+        padding: 4px 8px;
+        font-size: 12px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        background: #ffffff;
+        color: var(--ink-muted);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      }
+
+      .speed-btn:hover {
+        color: var(--ink-strong);
+        border-color: #cbd5e1;
+      }
+
+      .speed-btn.is-active {
+        background: #eef2ff;
+        border-color: #818cf8;
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* Layer checkboxes */
+      .layers-list {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .layer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px;
+        margin: 0 -8px;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 140ms ease;
+      }
+
+      .layer-row:hover {
+        background: #f6f8fb;
+      }
+
+      .layer-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .layer-left input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        flex-shrink: 0;
+        margin: 0;
+      }
+
+      .layer-name {
+        font-size: 14px;
+        color: var(--ink);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .layer-tag {
+        font-size: 12px;
+        color: var(--ink-quiet);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* Responsive breakpoints */
+      @media (min-width: 640px) {
+        .topbar-inner {
+          padding: 0 24px;
+        }
+        .page-main {
+          padding: 24px 24px 32px;
+        }
+        .page-heading {
+          flex-direction: row;
+          align-items: baseline;
+          justify-content: space-between;
+        }
+        .page-heading h1 {
+          font-size: 24px;
+        }
+        .page-heading p {
+          font-size: 14px;
+        }
+        .legend-bar,
+        .stage-footer {
+          padding: 12px 20px;
+        }
+        .canvas-wrap {
+          height: 380px;
+        }
+        .canvas-hint {
+          display: block;
+        }
+        .continuous-bar {
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+        }
+        .metrics-grid {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        .metric-cell {
+          padding: 16px 20px;
+          border-bottom: none;
+          border-right: 1px solid var(--border-soft);
+        }
+        .metric-cell:last-child {
+          border-right: none;
+        }
+        .formulas-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .topnav {
+          display: flex;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .topbar-inner,
+        .page-main {
+          padding-left: 32px;
+          padding-right: 32px;
+        }
+        .workspace {
+          flex-direction: row;
+        }
+        .stage-column {
+          flex: 1;
+        }
+        .controls-column {
+          width: 368px;
+        }
+      }
+
+      @media (min-width: 1280px) {
+        .canvas-wrap {
+          height: 430px;
+        }
+        .controls-column {
+          width: 392px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#simulazione" class="brand">Onde su una corda</a>
+
+        <nav class="topnav" aria-label="Sezioni della simulazione">
+          <a href="#simulazione">Simulazione</a>
+          <a href="#analisi">Parametri</a>
+          <a href="#controlli">Controlli</a>
+        </nav>
+
+        <button type="button" id="btn-top-replay" class="btn-topbar">Avvia da t = 0</button>
+      </div>
+    </header>
+
+    <main id="simulazione" class="page-main">
+      <div class="page-heading">
+        <h1>Riflessione, sovrapposizione e onde stazionarie</h1>
+        <p>Corda fissata in x = 0 e x = L · L = 2,0 m · v = 1,0 m/s</p>
+      </div>
+
+      <div class="workspace">
+        <!-- Left Stage + Metrics -->
+        <div class="stage-column">
+          <section class="panel" aria-label="Area grafica della simulazione">
+            <!-- Inline clickable legend + live clock -->
+            <div class="legend-bar">
+              <div class="legend-items">
+                <button
+                  type="button"
+                  class="legend-btn"
+                  data-layer="incident"
+                  title="Mostra o nascondi onda incidente"
+                >
+                  <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="18" y2="5" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3" />
+                    <polygon points="24,5 17,2 17,8" fill="#2563EB" />
+                  </svg>
+                  <span>Incidente y₁</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="legend-btn"
+                  data-layer="reflected"
+                  title="Mostra o nascondi onda riflessa"
+                >
+                  <svg width="24" height="10" viewBox="0 0 24 10" aria-hidden="true">
+                    <polygon points="0,5 7,2 7,8" fill="#DC2626" />
+                    <line x1="6" y1="5" x2="24" y2="5" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
+                  </svg>
+                  <span>Riflessa y₂</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="legend-btn"
+                  data-layer="resultant"
+                  title="Mostra o nascondi onda risultante"
+                >
+                  <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="22" y2="5" stroke="#2E1065" stroke-width="3.2" stroke-linecap="round" />
+                  </svg>
+                  <span>Risultante y_tot</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="legend-btn"
+                  data-layer="nodesAntinodes"
+                  title="Mostra o nascondi nodi e ventri (visibili in risonanza)"
+                >
+                  <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                    <circle cx="7" cy="7" r="4.8" fill="#FFFFFF" stroke="#047857" stroke-width="2" />
+                    <circle cx="7" cy="7" r="2" fill="#047857" />
+                  </svg>
+                  <span>Nodi / Ventri</span>
+                </button>
+              </div>
+
+              <div class="clock-readout mono">
+                <span>t = <strong id="clock-sec">0,00 s</strong></span>
+                <span class="clock-sep" aria-hidden="true">·</span>
+                <span class="clock-sub" id="clock-lv">0,00 L/v</span>
+              </div>
+            </div>
+
+            <!-- High-DPI HTML5 Vector Canvas -->
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas
+                id="wave-canvas"
+                role="img"
+                aria-label="Simulazione vettoriale delle onde incidente, riflessa e risultante su una corda fissata in x = 0 e x = L"
+              ></canvas>
+              <div class="canvas-hint" id="canvas-hint">
+                Passa il cursore sulla corda per misurare y₁ + y₂
+              </div>
+            </div>
+
+            <!-- Bottom timeline (single mode) / superposition meter (continuous mode) -->
+            <div class="stage-footer">
+              <div id="footer-single">
+                <div class="timeline-top">
+                  <label for="timeline-scrubber">Linea temporale (0 ≤ t ≤ 2L/v)</label>
+                  <div>
+                    <span id="timeline-pct" class="timeline-pct mono">0%</span>
+                    <button type="button" id="btn-inline-replay" class="btn-replay-inline" hidden>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                      </svg>
+                      <span>Riproduci di nuovo</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="timeline-track-wrap">
+                  <div class="timeline-mid-marker" aria-hidden="true"></div>
+                  <input
+                    id="timeline-scrubber"
+                    type="range"
+                    min="0"
+                    max="4"
+                    step="0.01"
+                    value="0"
+                    class="lab-slider timeline-slider"
+                  />
+                </div>
+
+                <div class="timeline-marks">
+                  <button type="button" class="timeline-mark-btn" data-jump="0">0 · Partenza</button>
+                  <button type="button" class="timeline-mark-btn is-reflect" data-jump="2">L/v (2,0 s) · Riflessione</button>
+                  <button type="button" class="timeline-mark-btn" data-jump="4">2L/v (4,0 s) · Arrivo in x = 0</button>
+                </div>
+              </div>
+
+              <div id="footer-continuous" class="continuous-bar" hidden>
+                <div class="meter-group">
+                  <span class="meter-label">Fattore di sovrapposizione |cos(kL − ωt)|</span>
+                  <svg class="meter-svg" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="0" y="0" width="100" height="6" fill="#E2E8F0" />
+                    <rect id="meter-fill" x="0" y="0" width="100" height="6" fill="#312E81" />
+                  </svg>
+                  <span id="meter-val" class="meter-val mono">1,00</span>
+                </div>
+                <div class="shortcut-hint">Spazio: Play/Pausa · ←/→: ±Δt · R: Reset</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Clean 3-column physical metrics + collapsible equations -->
+          <section id="analisi" class="panel" aria-label="Riquadro parametri fisici">
+            <div class="metrics-grid">
+              <div class="metric-cell">
+                <div class="metric-kicker">Armonica (n)</div>
+                <div id="metric-n" class="metric-value mono">n = 3</div>
+                <div id="metric-n-sub" class="metric-sub">3ª armonica</div>
+              </div>
+
+              <div class="metric-cell">
+                <div class="metric-kicker">Lunghezza d’onda λ</div>
+                <div id="metric-lambda" class="metric-value mono">L = 3/2 λ</div>
+                <div id="metric-lambda-sub" class="metric-sub mono">λ = 2/3 L · 1,33 m</div>
+              </div>
+
+              <div class="metric-cell">
+                <div class="metric-kicker">Rapporto L / (λ/2)</div>
+                <div id="metric-ratio" class="metric-value mono is-resonant">3,00</div>
+                <div id="metric-ratio-sub" class="metric-sub">Numero intero di semionde</div>
+              </div>
+            </div>
+
+            <div class="formulas-bar">
+              <button
+                type="button"
+                id="btn-formulas"
+                class="formulas-toggle"
+                aria-expanded="false"
+              >
+                <span>Equazioni del modello fisico e parametri (L = 2,0 m, v = 1,0 m/s)</span>
+                <span class="formulas-toggle-right">
+                  <span id="formulas-label">Mostra</span>
+                  <svg id="formulas-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </span>
+              </button>
+
+              <div id="formulas-drawer" class="formulas-grid mono" hidden>
+                <div>
+                  <span class="formula-title blue">Onda incidente (x ≤ v·t)</span>
+                  y₁(x, t) = A · sin(k·x − ω·t)
+                </div>
+                <div>
+                  <span class="formula-title red">Onda riflessa con inversione π (x ≥ 2L − v·t)</span>
+                  y₂(x, t) = −A · sin(k·(2L − x) − ω·t)
+                </div>
+                <div>
+                  <span class="formula-title violet">Sovrapposizione risultante</span>
+                  y_tot(x, t) = y₁ + y₂ = 2A · sin(k(x − L)) · cos(kL − ωt)
+                </div>
+                <div>
+                  <span class="formula-title emerald">Parametri istantanei</span>
+                  <span id="formula-params">k = 4,71 rad/m · ω = 4,71 rad/s · T = 1,33 s</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Interactive Control Panel -->
+        <aside id="controlli" class="controls-column panel" aria-label="Pannello di controllo interattivo">
+          <!-- 1. Modalità temporale -->
+          <div class="ctrl-section">
+            <div class="ctrl-header">
+              <h2>Modalità temporale</h2>
+              <span id="mode-meta" class="ctrl-meta mono">0 ≤ t ≤ 2L/v</span>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Seleziona modalità temporale">
+              <button type="button" id="btn-mode-single" class="seg-btn is-active" aria-pressed="true">
+                Singola riflessione
+              </button>
+              <button type="button" id="btn-mode-continuous" class="seg-btn" aria-pressed="false">
+                Regime continuo
+              </button>
+            </div>
+
+            <p id="mode-desc" class="ctrl-desc">
+              Segue l’onda incidente fino a x = L, il rimbalzo invertito di π e l’arrivo a x = 0 prima di nuove riflessioni.
+            </p>
+          </div>
+
+          <!-- 2. Frequenza e armoniche -->
+          <div class="ctrl-section gap-md">
+            <div class="ctrl-header">
+              <h2>Frequenza e armoniche</h2>
+              <span class="ctrl-meta mono">f_n = n·(v/2L)</span>
+            </div>
+
+            <div>
+              <div class="sub-row">
+                <span>Armoniche vincolate</span>
+                <span class="sub-row-quiet mono">n = 1 fondamentale</span>
+              </div>
+              <div class="harmonics-grid" role="group" aria-label="Armoniche vincolate">
+                <button type="button" class="harm-btn" data-harmonic="1" aria-pressed="false" title="1ª armonica (fondamentale): f₁ = 0,25 Hz, λ = 2L">
+                  <span class="harm-n mono">n=1</span>
+                  <span class="harm-f mono">0,25</span>
+                </button>
+                <button type="button" class="harm-btn" data-harmonic="2" aria-pressed="false" title="2ª armonica: f₂ = 0,50 Hz, λ = L">
+                  <span class="harm-n mono">n=2</span>
+                  <span class="harm-f mono">0,50</span>
+                </button>
+                <button type="button" class="harm-btn is-active" data-harmonic="3" aria-pressed="true" title="3ª armonica: f₃ = 0,75 Hz, λ = 2L/3">
+                  <span class="harm-n mono">n=3</span>
+                  <span class="harm-f mono">0,75</span>
+                </button>
+                <button type="button" class="harm-btn" data-harmonic="4" aria-pressed="false" title="4ª armonica: f₄ = 1,00 Hz, λ = L/2">
+                  <span class="harm-n mono">n=4</span>
+                  <span class="harm-f mono">1,00</span>
+                </button>
+                <button type="button" class="harm-btn" data-harmonic="5" aria-pressed="false" title="5ª armonica: f₅ = 1,25 Hz, λ = 2L/5">
+                  <span class="harm-n mono">n=5</span>
+                  <span class="harm-f mono">1,25</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="slider-label-row">
+                <label for="frequency-slider">Frequenza continua f</label>
+                <span id="freq-readout" class="slider-val-lg mono">0,75 Hz</span>
+              </div>
+
+              <input
+                id="frequency-slider"
+                type="range"
+                min="0.15"
+                max="1.45"
+                step="0.005"
+                value="0.75"
+                class="lab-slider"
+              />
+
+              <svg id="freq-ticks" viewBox="0 0 100 18" class="ticks-svg" aria-hidden="true"></svg>
+
+              <div class="ratio-row">
+                <span>Rapporto L / (λ/2)</span>
+                <span class="ratio-val mono">
+                  <span id="ctrl-ratio">3,00</span>
+                  <span id="ctrl-ratio-exact" class="ratio-exact"> (= 3)</span>
+                </span>
+              </div>
+
+              <div id="status-box" class="status-box" role="status" aria-live="polite">
+                <svg id="status-icon-ok" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <svg id="status-icon-warn" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                  <path d="M12 9v4" />
+                  <path d="M12 17h.01" />
+                </svg>
+                <div>
+                  <p id="status-title" class="status-title">In risonanza · Armonica n = 3</p>
+                  <p id="status-body" class="status-body">L = 3/2 λ (λ = 2/3 L). Nodo fisso rispettato in x = 0.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Riproduzione -->
+          <div class="ctrl-section gap-md">
+            <div class="ctrl-header">
+              <h2>Riproduzione</h2>
+            </div>
+
+            <div class="playback-row">
+              <button type="button" id="btn-play" class="btn-play">
+                <svg id="icon-pause" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="14" y="4" width="4" height="16" rx="1" />
+                  <rect x="6" y="4" width="4" height="16" rx="1" />
+                </svg>
+                <svg id="icon-play" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <polygon points="6 3 20 12 6 21 6 3" />
+                </svg>
+                <svg id="icon-replay" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span id="btn-play-label">Pausa</span>
+              </button>
+
+              <button type="button" id="btn-step-back" class="btn-icon" title="Indietro di −0,05 s" aria-label="Indietro di 0,05 secondi">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="6" y1="4" x2="6" y2="20" />
+                  <polygon points="18 20 8 12 18 4 18 20" />
+                </svg>
+              </button>
+
+              <button type="button" id="btn-step-fwd" class="btn-icon is-step mono" title="Passo-passo (+Δt = +0,05 s)" aria-label="Avanza passo-passo di 0,05 secondi">
+                <span>+Δt</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="18" y1="4" x2="18" y2="20" />
+                  <polygon points="6 4 16 12 6 20 6 4" />
+                </svg>
+              </button>
+
+              <button type="button" id="btn-reset" class="btn-icon" title="Reset a t = 0" aria-label="Ripristina tempo a zero">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+              </button>
+            </div>
+
+            <div>
+              <div class="slider-label-row">
+                <label for="speed-slider">Velocità animazione</label>
+                <span class="slider-val-sm mono">
+                  <span id="speed-readout">1,00×</span><span id="slowmo-tag" class="slowmo-tag" hidden> · slow-motion</span>
+                </span>
+              </div>
+
+              <input
+                id="speed-slider"
+                type="range"
+                min="0.1"
+                max="2.0"
+                step="0.05"
+                value="1.0"
+                class="lab-slider"
+              />
+
+              <div class="speed-presets" role="group" aria-label="Velocità predefinite">
+                <button type="button" class="speed-btn mono" data-speed="0.25" aria-pressed="false">0,25×</button>
+                <button type="button" class="speed-btn mono" data-speed="0.5" aria-pressed="false">0,5×</button>
+                <button type="button" class="speed-btn mono is-active" data-speed="1" aria-pressed="true">1×</button>
+                <button type="button" class="speed-btn mono" data-speed="1.5" aria-pressed="false">1,5×</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Livelli visibili -->
+          <div class="ctrl-section">
+            <div class="ctrl-header">
+              <h2>Livelli visibili</h2>
+            </div>
+
+            <div class="layers-list">
+              <label class="layer-row">
+                <span class="layer-left">
+                  <input type="checkbox" id="chk-incident" checked />
+                  <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="20" y2="5" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3" />
+                    <polygon points="26,5 19,2 19,8" fill="#2563EB" />
+                  </svg>
+                  <span class="layer-name">Onda incidente</span>
+                </span>
+                <span class="layer-tag mono">y₁(x, t)</span>
+              </label>
+
+              <label class="layer-row">
+                <span class="layer-left">
+                  <input type="checkbox" id="chk-reflected" checked />
+                  <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">
+                    <polygon points="0,5 7,2 7,8" fill="#DC2626" />
+                    <line x1="6" y1="5" x2="26" y2="5" stroke="#DC2626" stroke-width="2" stroke-dasharray="4 3" />
+                  </svg>
+                  <span class="layer-name">Onda riflessa</span>
+                </span>
+                <span class="layer-tag mono">y₂(x, t)</span>
+              </label>
+
+              <label class="layer-row">
+                <span class="layer-left">
+                  <input type="checkbox" id="chk-resultant" checked />
+                  <svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">
+                    <line x1="0" y1="5" x2="26" y2="5" stroke="#2E1065" stroke-width="3.2" stroke-linecap="round" />
+                  </svg>
+                  <span class="layer-name">Onda risultante</span>
+                </span>
+                <span class="layer-tag mono">y_tot</span>
+              </label>
+
+              <label class="layer-row">
+                <span class="layer-left">
+                  <input type="checkbox" id="chk-nodesAntinodes" checked />
+                  <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true">
+                    <line x1="2" y1="7" x2="24" y2="7" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2" />
+                    <circle cx="13" cy="7" r="4.5" fill="#FFFFFF" stroke="#047857" stroke-width="1.8" />
+                    <circle cx="13" cy="7" r="1.9" fill="#047857" />
+                  </svg>
+                  <span class="layer-name">Nodi e ventri</span>
+                </span>
+                <span id="nodes-layer-tag" class="layer-tag mono">N / V</span>
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        // === Costanti fisiche ===
+        const STRING_LENGTH = 2.0; // L = 2,00 m
+        const WAVE_SPEED = 1.0; // v = 1,00 m/s
+        const AMPLITUDE = 1.0; // A = 1,00
+        const REFLECTION_TIME = STRING_LENGTH / WAVE_SPEED; // L/v = 2,00 s
+        const SINGLE_WINDOW_END = (2 * STRING_LENGTH) / WAVE_SPEED; // 2L/v = 4,00 s
+        const FUNDAMENTAL_FREQ = WAVE_SPEED / (2 * STRING_LENGTH); // 0,25 Hz
+        const HARMONICS = [1, 2, 3, 4, 5];
+        const MIN_FREQ = 0.15;
+        const MAX_FREQ = 1.45;
+        const STEP_DT = 0.05;
+        const RESONANCE_TOL = 0.018;
+
+        // === Stato simulazione ===
+        const state = {
+          mode: 'single', // 'single' | 'continuous'
+          frequency: 3 * FUNDAMENTAL_FREQ, // n = 3 (0,75 Hz)
+          isPlaying: true,
+          isSingleComplete: false,
+          speed: 1.0,
+          t: 0,
+          layers: {
+            incident: true,
+            reflected: true,
+            resultant: true,
+            nodesAntinodes: true,
+          },
+          hoverX: null,
+          showFormulas: false,
+        };
+
+        let info = getHarmonicInfo(state.frequency);
+        let canvasSize = { width: 880, height: 420 };
+        let lastFrameMs = null;
+        let lastUiSyncMs = 0;
+
+        // === Utilità matematiche ===
+        function formatIt(value, decimals) {
+          return value.toFixed(decimals === undefined ? 2 : decimals).replace('.', ',');
+        }
+
+        function harmonicFreq(n) {
+          return n * FUNDAMENTAL_FREQ;
+        }
+
+        function getHarmonicFractions(n) {
+          switch (n) {
+            case 1:
+              return { lengthInLambda: 'L = 1/2 λ', lambdaInLength: 'λ = 2L' };
+            case 2:
+              return { lengthInLambda: 'L = λ', lambdaInLength: 'λ = L' };
+            case 3:
+              return { lengthInLambda: 'L = 3/2 λ', lambdaInLength: 'λ = 2/3 L' };
+            case 4:
+              return { lengthInLambda: 'L = 2 λ', lambdaInLength: 'λ = 1/2 L' };
+            case 5:
+              return { lengthInLambda: 'L = 5/2 λ', lambdaInLength: 'λ = 2/5 L' };
+            default:
+              return n % 2 === 0
+                ? { lengthInLambda: 'L = ' + n / 2 + ' λ', lambdaInLength: 'λ = 1/' + n / 2 + ' L' }
+                : { lengthInLambda: 'L = ' + n + '/2 λ', lambdaInLength: 'λ = 2/' + n + ' L' };
+          }
+        }
+
+        function getHarmonicInfo(frequency) {
+          const f = Math.max(MIN_FREQ, Math.min(MAX_FREQ, frequency));
+          const wavelength = WAVE_SPEED / f;
+          const k = (2 * Math.PI) / wavelength;
+          const omega = 2 * Math.PI * f;
+          const period = 1 / f;
+          const halfWaveRatio = (2 * STRING_LENGTH * f) / WAVE_SPEED;
+          const nearestN = Math.round(halfWaveRatio);
+          const isResonant =
+            nearestN >= 1 && nearestN <= 6 && Math.abs(halfWaveRatio - nearestN) <= RESONANCE_TOL;
+          const harmonicN = isResonant ? nearestN : null;
+
+          let lengthInLambdaLabel;
+          let lambdaInLengthLabel;
+          if (harmonicN !== null) {
+            const fr = getHarmonicFractions(harmonicN);
+            lengthInLambdaLabel = fr.lengthInLambda;
+            lambdaInLengthLabel = fr.lambdaInLength;
+          } else {
+            lengthInLambdaLabel = 'L ≈ ' + formatIt(STRING_LENGTH / wavelength, 2) + ' λ';
+            lambdaInLengthLabel = 'λ ≈ ' + formatIt(wavelength / STRING_LENGTH, 2) + ' L';
+          }
+
+          const leftBoundaryMaxAmp =
+            harmonicN !== null ? 0 : 2 * AMPLITUDE * Math.abs(Math.sin(k * STRING_LENGTH));
+
+          return {
+            frequency: f,
+            wavelength,
+            k,
+            omega,
+            period,
+            halfWaveRatio,
+            nearestN,
+            isResonant,
+            harmonicN,
+            lengthInLambdaLabel,
+            lambdaInLengthLabel,
+            leftBoundaryMaxAmp,
+          };
+        }
+
+        function evaluateIncident(x, t, k, omega, mode) {
+          if (mode === 'single') {
+            if (x > WAVE_SPEED * t + 1e-9 || t <= 0) {
+              return { value: 0, active: false };
+            }
+          }
+          return { value: AMPLITUDE * Math.sin(k * x - omega * t), active: true };
+        }
+
+        function evaluateReflected(x, t, k, omega, mode) {
+          if (mode === 'single') {
+            if (t <= REFLECTION_TIME) {
+              return { value: 0, active: false };
+            }
+            if (x < 2 * STRING_LENGTH - WAVE_SPEED * t - 1e-9) {
+              return { value: 0, active: false };
+            }
+          }
+          return {
+            value: -AMPLITUDE * Math.sin(k * (2 * STRING_LENGTH - x) - omega * t),
+            active: true,
+          };
+        }
+
+        function evaluateWave(x, t, curInfo, mode) {
+          const inc = evaluateIncident(x, t, curInfo.k, curInfo.omega, mode);
+          const ref = evaluateReflected(x, t, curInfo.k, curInfo.omega, mode);
+          return {
+            y1: inc.value,
+            y2: ref.value,
+            yTot: inc.value + ref.value,
+            hasIncident: inc.active,
+            hasReflected: ref.active,
+          };
+        }
+
+        // === Riferimenti DOM ===
+        const el = {
+          canvasWrap: document.getElementById('canvas-wrap'),
+          canvas: document.getElementById('wave-canvas'),
+          canvasHint: document.getElementById('canvas-hint'),
+          clockSec: document.getElementById('clock-sec'),
+          clockLv: document.getElementById('clock-lv'),
+          footerSingle: document.getElementById('footer-single'),
+          footerContinuous: document.getElementById('footer-continuous'),
+          timelineScrubber: document.getElementById('timeline-scrubber'),
+          timelinePct: document.getElementById('timeline-pct'),
+          btnInlineReplay: document.getElementById('btn-inline-replay'),
+          meterFill: document.getElementById('meter-fill'),
+          meterVal: document.getElementById('meter-val'),
+          metricN: document.getElementById('metric-n'),
+          metricNSub: document.getElementById('metric-n-sub'),
+          metricLambda: document.getElementById('metric-lambda'),
+          metricLambdaSub: document.getElementById('metric-lambda-sub'),
+          metricRatio: document.getElementById('metric-ratio'),
+          metricRatioSub: document.getElementById('metric-ratio-sub'),
+          btnFormulas: document.getElementById('btn-formulas'),
+          formulasLabel: document.getElementById('formulas-label'),
+          formulasChevron: document.getElementById('formulas-chevron'),
+          formulasDrawer: document.getElementById('formulas-drawer'),
+          formulaParams: document.getElementById('formula-params'),
+          modeMeta: document.getElementById('mode-meta'),
+          modeDesc: document.getElementById('mode-desc'),
+          btnModeSingle: document.getElementById('btn-mode-single'),
+          btnModeContinuous: document.getElementById('btn-mode-continuous'),
+          freqSlider: document.getElementById('frequency-slider'),
+          freqReadout: document.getElementById('freq-readout'),
+          freqTicks: document.getElementById('freq-ticks'),
+          ctrlRatio: document.getElementById('ctrl-ratio'),
+          ctrlRatioExact: document.getElementById('ctrl-ratio-exact'),
+          statusBox: document.getElementById('status-box'),
+          statusIconOk: document.getElementById('status-icon-ok'),
+          statusIconWarn: document.getElementById('status-icon-warn'),
+          statusTitle: document.getElementById('status-title'),
+          statusBody: document.getElementById('status-body'),
+          btnPlay: document.getElementById('btn-play'),
+          btnPlayLabel: document.getElementById('btn-play-label'),
+          iconPause: document.getElementById('icon-pause'),
+          iconPlay: document.getElementById('icon-play'),
+          iconReplay: document.getElementById('icon-replay'),
+          btnStepBack: document.getElementById('btn-step-back'),
+          btnStepFwd: document.getElementById('btn-step-fwd'),
+          btnReset: document.getElementById('btn-reset'),
+          btnTopReplay: document.getElementById('btn-top-replay'),
+          speedSlider: document.getElementById('speed-slider'),
+          speedReadout: document.getElementById('speed-readout'),
+          slowmoTag: document.getElementById('slowmo-tag'),
+          nodesLayerTag: document.getElementById('nodes-layer-tag'),
+          chk: {
+            incident: document.getElementById('chk-incident'),
+            reflected: document.getElementById('chk-reflected'),
+            resultant: document.getElementById('chk-resultant'),
+            nodesAntinodes: document.getElementById('chk-nodesAntinodes'),
+          },
+          legendBtns: Array.from(document.querySelectorAll('.legend-btn[data-layer]')),
+          harmBtns: Array.from(document.querySelectorAll('.harm-btn[data-harmonic]')),
+          speedBtns: Array.from(document.querySelectorAll('.speed-btn[data-speed]')),
+          jumpBtns: Array.from(document.querySelectorAll('.timeline-mark-btn[data-jump]')),
+        };
+
+        const ctx = el.canvas.getContext('2d');
+
+        // === Aggiornamento interfaccia ===
+        function renderFreqTicks() {
+          const ns = 'http://www.w3.org/2000/svg';
+          el.freqTicks.innerHTML = '';
+          HARMONICS.forEach(function (n) {
+            const fn = harmonicFreq(n);
+            const pct = 2.5 + ((fn - MIN_FREQ) / (MAX_FREQ - MIN_FREQ)) * 95;
+            const active = info.harmonicN === n;
+            const g = document.createElementNS(ns, 'g');
+
+            const line = document.createElementNS(ns, 'line');
+            line.setAttribute('x1', String(pct));
+            line.setAttribute('y1', '0');
+            line.setAttribute('x2', String(pct));
+            line.setAttribute('y2', '5.5');
+            line.setAttribute('stroke', active ? '#1E1B4B' : '#94A3B8');
+            line.setAttribute('stroke-width', active ? '1.1' : '0.7');
+            g.appendChild(line);
+
+            const txt = document.createElementNS(ns, 'text');
+            txt.setAttribute('x', String(pct));
+            txt.setAttribute('y', '15');
+            txt.setAttribute('text-anchor', 'middle');
+            txt.setAttribute('font-size', '5.4');
+            txt.setAttribute('font-family', 'IBM Plex Mono, monospace');
+            txt.setAttribute('font-weight', active ? '600' : '400');
+            txt.setAttribute('fill', active ? '#1E1B4B' : '#64748B');
+            txt.textContent = 'f' + n;
+            g.appendChild(txt);
+
+            el.freqTicks.appendChild(g);
+          });
+        }
+
+        function syncFrequencyUI() {
+          info = getHarmonicInfo(state.frequency);
+          el.freqSlider.value = String(state.frequency);
+          el.freqReadout.textContent = formatIt(state.frequency, 3).replace(/0$/, '') + ' Hz';
+
+          el.harmBtns.forEach(function (btn) {
+            const n = Number(btn.getAttribute('data-harmonic'));
+            const active = info.harmonicN === n;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+
+          renderFreqTicks();
+
+          el.ctrlRatio.textContent = formatIt(info.halfWaveRatio, 2);
+          if (info.isResonant && info.harmonicN !== null) {
+            el.ctrlRatioExact.textContent = ' (= ' + info.harmonicN + ')';
+            el.ctrlRatioExact.hidden = false;
+          } else {
+            el.ctrlRatioExact.hidden = true;
+          }
+
+          el.statusBox.classList.toggle('is-off', !info.isResonant);
+          el.statusIconOk.hidden = !info.isResonant;
+          el.statusIconWarn.hidden = info.isResonant;
+          if (info.isResonant && info.harmonicN !== null) {
+            el.statusTitle.textContent = 'In risonanza · Armonica n = ' + info.harmonicN;
+            el.statusBody.textContent =
+              info.lengthInLambdaLabel +
+              ' (' +
+              info.lambdaInLengthLabel +
+              '). Nodo fisso rispettato in x = 0.';
+          } else {
+            el.statusTitle.textContent = 'Fuori risonanza';
+            el.statusBody.textContent =
+              'L’estremo x = 0 non è compatibile con il vincolo fisso (Δy max = ' +
+              formatIt(info.leftBoundaryMaxAmp, 2) +
+              ' A).';
+          }
+
+          // 3-column metrics strip
+          if (info.harmonicN !== null) {
+            el.metricN.textContent = 'n = ' + info.harmonicN;
+            el.metricNSub.textContent =
+              info.harmonicN === 1
+                ? '1ª armonica (fondamentale)'
+                : info.harmonicN + 'ª armonica';
+          } else {
+            el.metricN.textContent = 'Non intera';
+            el.metricNSub.textContent =
+              'Vicina a n = ' + Math.max(1, Math.min(5, info.nearestN));
+          }
+
+          el.metricLambda.textContent = info.lengthInLambdaLabel;
+          el.metricLambdaSub.textContent =
+            info.lambdaInLengthLabel + ' · ' + formatIt(info.wavelength, 2) + ' m';
+
+          el.metricRatio.textContent = formatIt(info.halfWaveRatio, 2);
+          el.metricRatio.classList.toggle('is-resonant', info.isResonant);
+          el.metricRatio.classList.toggle('is-off', !info.isResonant);
+          el.metricRatioSub.textContent = info.isResonant
+            ? 'Numero intero di semionde'
+            : 'Semionde non intere';
+
+          el.formulaParams.textContent =
+            'k = ' +
+            formatIt(info.k, 2) +
+            ' rad/m · ω = ' +
+            formatIt(info.omega, 2) +
+            ' rad/s · T = ' +
+            formatIt(info.period, 2) +
+            ' s';
+
+          syncLayersUI();
+        }
+
+        function syncModeUI() {
+          const isSingle = state.mode === 'single';
+          el.btnModeSingle.classList.toggle('is-active', isSingle);
+          el.btnModeSingle.setAttribute('aria-pressed', isSingle ? 'true' : 'false');
+          el.btnModeContinuous.classList.toggle('is-active', !isSingle);
+          el.btnModeContinuous.setAttribute('aria-pressed', !isSingle ? 'true' : 'false');
+
+          el.modeMeta.textContent = isSingle ? '0 ≤ t ≤ 2L/v' : 't continuo';
+          el.modeDesc.textContent = isSingle
+            ? 'Segue l’onda incidente fino a x = L, il rimbalzo invertito di π e l’arrivo a x = 0 prima di nuove riflessioni.'
+            : 'Mostra la sovrapposizione permanente tra onda incidente e riflessa su tutta la corda.';
+
+          el.footerSingle.hidden = !isSingle;
+          el.footerContinuous.hidden = isSingle;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function syncPlayUI() {
+          const showReplay = !state.isPlaying && state.isSingleComplete && state.mode === 'single';
+          el.iconPause.hidden = !state.isPlaying;
+          el.iconPlay.hidden = state.isPlaying || showReplay;
+          el.iconReplay.hidden = !showReplay;
+          el.btnPlayLabel.textContent = state.isPlaying
+            ? 'Pausa'
+            : showReplay
+              ? 'Riproduci'
+              : 'Play';
+
+          el.btnInlineReplay.hidden = !(state.mode === 'single' && state.isSingleComplete);
+          el.timelinePct.hidden = state.mode === 'single' && state.isSingleComplete;
+        }
+
+        function syncSpeedUI() {
+          el.speedSlider.value = String(state.speed);
+          el.speedReadout.textContent = formatIt(state.speed, 2) + '×';
+          el.slowmoTag.hidden = state.speed > 0.3;
+          el.speedBtns.forEach(function (btn) {
+            const p = Number(btn.getAttribute('data-speed'));
+            const active = Math.abs(state.speed - p) < 0.01;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function syncLayersUI() {
+          Object.keys(state.layers).forEach(function (key) {
+            el.chk[key].checked = state.layers[key];
+          });
+          el.nodesLayerTag.textContent = info.isResonant ? 'N / V' : 'Solo in risonanza';
+
+          el.legendBtns.forEach(function (btn) {
+            const key = btn.getAttribute('data-layer');
+            const on = state.layers[key];
+            btn.classList.toggle('is-hidden', !on);
+            btn.classList.toggle(
+              'is-dimmed',
+              on && key === 'nodesAntinodes' && !info.isResonant
+            );
+          });
+        }
+
+        function syncTimeUI() {
+          el.clockSec.textContent = formatIt(state.t, 2) + ' s';
+          el.clockLv.textContent = formatIt(state.t / REFLECTION_TIME, 2) + ' L/v';
+
+          if (state.mode === 'single') {
+            const clamped = Math.min(state.t, SINGLE_WINDOW_END);
+            el.timelineScrubber.value = String(clamped);
+            el.timelinePct.textContent = Math.round((clamped / SINGLE_WINDOW_END) * 100) + '%';
+          } else {
+            const factor = Math.abs(Math.cos(info.k * STRING_LENGTH - info.omega * state.t));
+            const pct = Math.round(factor * 100);
+            el.meterFill.setAttribute('width', String(pct));
+            el.meterVal.textContent = formatIt(pct / 100, 2);
+          }
+        }
+
+        // === Azioni ===
+        function setMode(nextMode) {
+          state.mode = nextMode;
+          if (nextMode === 'single') {
+            state.t = 0;
+            state.isSingleComplete = false;
+            state.isPlaying = true;
+          } else {
+            state.isSingleComplete = false;
+            state.isPlaying = true;
+          }
+          lastFrameMs = null;
+          syncModeUI();
+        }
+
+        function togglePlay() {
+          if (state.mode === 'single' && state.t >= SINGLE_WINDOW_END - 1e-4) {
+            replay();
+            return;
+          }
+          state.isPlaying = !state.isPlaying;
+          lastFrameMs = null;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function replay() {
+          state.t = 0;
+          state.isSingleComplete = false;
+          state.isPlaying = true;
+          lastFrameMs = null;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function resetSim() {
+          state.t = 0;
+          state.isSingleComplete = false;
+          state.isPlaying = false;
+          lastFrameMs = null;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function stepForward() {
+          state.isPlaying = false;
+          lastFrameMs = null;
+          if (state.mode === 'single') {
+            state.t = Math.min(SINGLE_WINDOW_END, state.t + STEP_DT);
+            state.isSingleComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+          } else {
+            state.t += STEP_DT;
+          }
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function stepBackward() {
+          state.isPlaying = false;
+          lastFrameMs = null;
+          state.t = Math.max(0, state.t - STEP_DT);
+          state.isSingleComplete = false;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function scrubTime(val) {
+          state.isPlaying = false;
+          lastFrameMs = null;
+          state.t = Math.max(0, Math.min(SINGLE_WINDOW_END, val));
+          state.isSingleComplete = state.t >= SINGLE_WINDOW_END - 1e-4;
+          syncPlayUI();
+          syncTimeUI();
+        }
+
+        function toggleLayer(key) {
+          state.layers[key] = !state.layers[key];
+          syncLayersUI();
+        }
+
+        // === Event listeners ===
+        el.btnModeSingle.addEventListener('click', function () {
+          setMode('single');
+        });
+        el.btnModeContinuous.addEventListener('click', function () {
+          setMode('continuous');
+        });
+
+        el.harmBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.frequency = harmonicFreq(Number(btn.getAttribute('data-harmonic')));
+            syncFrequencyUI();
+            syncTimeUI();
+          });
+        });
+
+        el.freqSlider.addEventListener('input', function (e) {
+          state.frequency = parseFloat(e.target.value);
+          syncFrequencyUI();
+          syncTimeUI();
+        });
+
+        el.btnPlay.addEventListener('click', togglePlay);
+        el.btnStepBack.addEventListener('click', stepBackward);
+        el.btnStepFwd.addEventListener('click', stepForward);
+        el.btnReset.addEventListener('click', resetSim);
+        el.btnTopReplay.addEventListener('click', replay);
+        el.btnInlineReplay.addEventListener('click', replay);
+
+        el.timelineScrubber.addEventListener('input', function (e) {
+          scrubTime(parseFloat(e.target.value));
+        });
+
+        el.jumpBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            scrubTime(parseFloat(btn.getAttribute('data-jump')));
+          });
+        });
+
+        el.speedSlider.addEventListener('input', function (e) {
+          state.speed = parseFloat(e.target.value);
+          syncSpeedUI();
+        });
+
+        el.speedBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.speed = parseFloat(btn.getAttribute('data-speed'));
+            syncSpeedUI();
+          });
+        });
+
+        Object.keys(el.chk).forEach(function (key) {
+          el.chk[key].addEventListener('change', function () {
+            toggleLayer(key);
+          });
+        });
+
+        el.legendBtns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            toggleLayer(btn.getAttribute('data-layer'));
+          });
+        });
+
+        el.btnFormulas.addEventListener('click', function () {
+          state.showFormulas = !state.showFormulas;
+          el.formulasDrawer.hidden = !state.showFormulas;
+          el.btnFormulas.setAttribute('aria-expanded', state.showFormulas ? 'true' : 'false');
+          el.formulasLabel.textContent = state.showFormulas ? 'Nascondi' : 'Mostra';
+          el.formulasChevron.innerHTML = state.showFormulas
+            ? '<path d="m18 15-6-6-6 6" />'
+            : '<path d="m6 9 6 6 6-6" />';
+        });
+
+        window.addEventListener('keydown', function (e) {
+          const tag = e.target && e.target.tagName;
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+          if (e.code === 'Space') {
+            e.preventDefault();
+            togglePlay();
+          } else if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            stepForward();
+          } else if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            stepBackward();
+          } else if (e.key === 'r' || e.key === 'R') {
+            e.preventDefault();
+            resetSim();
+          } else if (e.key >= '1' && e.key <= '5') {
+            state.frequency = harmonicFreq(Number(e.key));
+            syncFrequencyUI();
+            syncTimeUI();
+          }
+        });
+
+        // === Rendering vettoriale HTML5 Canvas ===
+        function computeMetrics(width, height) {
+          const compact = width < 560;
+          const padLeft = compact ? 48 : 70;
+          const padRight = compact ? 38 : 60;
+          const padTop = compact ? 38 : 46;
+          const padBottom = compact ? 46 : 54;
+          const plotW = Math.max(120, width - padLeft - padRight);
+          const plotH = Math.max(120, height - padTop - padBottom);
+          const midY = padTop + plotH / 2;
+          const ampScale = plotH / (2 * 2.38 * AMPLITUDE);
+          return { width, height, padLeft, padRight, padTop, padBottom, plotW, plotH, midY, ampScale };
+        }
+
+        function resizeCanvas() {
+          const rect = el.canvasWrap.getBoundingClientRect();
+          const width = Math.max(280, Math.floor(rect.width));
+          const height = Math.max(300, Math.floor(rect.height));
+          const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          canvasSize = { width, height };
+          el.canvas.width = Math.round(width * dpr);
+          el.canvas.height = Math.round(height * dpr);
+          el.canvas.style.width = width + 'px';
+          el.canvas.style.height = height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        if (typeof ResizeObserver !== 'undefined') {
+          new ResizeObserver(resizeCanvas).observe(el.canvasWrap);
+        } else {
+          window.addEventListener('resize', resizeCanvas);
+        }
+
+        el.canvas.addEventListener('pointermove', function (e) {
+          const rect = el.canvas.getBoundingClientRect();
+          const localX = e.clientX - rect.left;
+          const m = computeMetrics(canvasSize.width, canvasSize.height);
+          if (localX >= m.padLeft && localX <= m.padLeft + m.plotW) {
+            state.hoverX = ((localX - m.padLeft) / m.plotW) * STRING_LENGTH;
+            el.canvas.classList.add('is-probing');
+            el.canvasHint.hidden = true;
+          } else {
+            state.hoverX = null;
+            el.canvas.classList.remove('is-probing');
+            el.canvasHint.hidden = false;
+          }
+        });
+
+        el.canvas.addEventListener('pointerleave', function () {
+          state.hoverX = null;
+          el.canvas.classList.remove('is-probing');
+          el.canvasHint.hidden = false;
+        });
+
+        function drawRoundedRect(x, y, w, h, r) {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        }
+
+        function drawWallClamp(xPx, midY, side, wallHeight, wallWidth, label, mismatch) {
+          const topY = midY - wallHeight / 2;
+          const wallX = side === 'left' ? xPx - wallWidth : xPx;
+
+          ctx.save();
+          ctx.fillStyle = '#EEF1F6';
+          ctx.fillRect(wallX, topY, wallWidth, wallHeight);
+
+          ctx.beginPath();
+          ctx.rect(wallX, topY, wallWidth, wallHeight);
+          ctx.clip();
+          ctx.strokeStyle = '#C9D2DE';
+          ctx.lineWidth = 1;
+          for (let d = -wallHeight; d < wallWidth + wallHeight; d += 8) {
+            ctx.beginPath();
+            ctx.moveTo(wallX + d, topY);
+            ctx.lineTo(wallX + d - wallHeight * 0.5, topY + wallHeight);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          ctx.save();
+          ctx.strokeStyle = mismatch ? '#B91C1C' : '#334155';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(xPx, topY);
+          ctx.lineTo(xPx, topY + wallHeight);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#CBD5E1';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(wallX, topY);
+          ctx.lineTo(wallX + wallWidth, topY);
+          ctx.moveTo(wallX, topY + wallHeight);
+          ctx.lineTo(wallX + wallWidth, topY + wallHeight);
+          ctx.stroke();
+
+          const clampH = 26;
+          const clampW = 10;
+          const clampX = side === 'left' ? xPx - clampW : xPx;
+          ctx.fillStyle = mismatch ? '#FEE2E2' : '#475569';
+          ctx.strokeStyle = mismatch ? '#B91C1C' : '#1E293B';
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(clampX, midY - clampH / 2, clampW, clampH);
+          ctx.strokeRect(clampX, midY - clampH / 2, clampW, clampH);
+
+          ctx.beginPath();
+          ctx.arc(xPx, midY, 5.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = mismatch ? '#B91C1C' : '#0F172A';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(xPx, midY, 2.0, 0, Math.PI * 2);
+          ctx.fillStyle = mismatch ? '#B91C1C' : '#0F172A';
+          ctx.fill();
+
+          ctx.fillStyle = mismatch ? '#991B1B' : '#0F172A';
+          ctx.font = '600 11.5px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText(label, xPx, topY + wallHeight + 10);
+          ctx.restore();
+        }
+
+        function drawVelocityArrow(centerX, yPx, direction, color, text) {
+          const halfLen = 21;
+          const startX = centerX - direction * halfLen;
+          const endX = centerX + direction * halfLen;
+          const head = 6.5;
+
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(startX, yPx);
+          ctx.lineTo(endX, yPx);
+          ctx.stroke();
+
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(startX, yPx);
+          ctx.lineTo(endX, yPx);
+          ctx.stroke();
+
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.moveTo(endX + direction * 2, yPx);
+          ctx.lineTo(endX - direction * head, yPx - 4.2);
+          ctx.lineTo(endX - direction * head, yPx + 4.2);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = direction === 1 ? 'bottom' : 'top';
+          const textY = direction === 1 ? yPx - 5 : yPx + 6;
+          ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+          ctx.lineWidth = 3.5;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(text, centerX, textY);
+          ctx.fillStyle = color;
+          ctx.fillText(text, centerX, textY);
+          ctx.restore();
+        }
+
+        function drawFrame() {
+          const width = canvasSize.width;
+          const height = canvasSize.height;
+          const t = state.t;
+          const curMode = state.mode;
+          const curInfo = info;
+          const curLayers = state.layers;
+          const m = computeMetrics(width, height);
+          const compact = width < 560;
+
+          const xToPx = function (x) {
+            return m.padLeft + (x / STRING_LENGTH) * m.plotW;
+          };
+          const yToPx = function (y) {
+            return m.midY - y * m.ampScale;
+          };
+
+          ctx.clearRect(0, 0, width, height);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+
+          const incFront = curMode === 'single' ? Math.min(STRING_LENGTH, WAVE_SPEED * t) : STRING_LENGTH;
+          const hasReflected = curMode === 'continuous' || t > REFLECTION_TIME;
+          const refFront = curMode === 'single' ? Math.max(0, 2 * STRING_LENGTH - WAVE_SPEED * t) : 0;
+
+          // Zona di sovrapposizione in modalità singola riflessione
+          if (curMode === 'single' && t > REFLECTION_TIME && refFront > 0.002) {
+            const rx = xToPx(refFront);
+            ctx.fillStyle = 'rgba(49, 46, 129, 0.035)';
+            ctx.fillRect(rx, m.padTop, m.padLeft + m.plotW - rx, m.plotH);
+
+            if (m.padLeft + m.plotW - rx > 108) {
+              ctx.save();
+              ctx.font = '500 10.5px "DM Sans", sans-serif';
+              ctx.fillStyle = '#4338CA';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.fillText('Zona di sovrapposizione', (rx + m.padLeft + m.plotW) / 2, m.padTop + 6);
+              ctx.restore();
+            }
+          }
+
+          // Griglia scientifica
+          ctx.save();
+          [2, 1, -1, -2].forEach(function (yt) {
+            const py = yToPx(yt * AMPLITUDE);
+            ctx.strokeStyle = Math.abs(yt) === 2 ? '#E4E9F0' : '#EDF1F6';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(m.padLeft, py);
+            ctx.lineTo(m.padLeft + m.plotW, py);
+            ctx.stroke();
+
+            ctx.fillStyle = Math.abs(yt) === 2 ? '#475569' : '#64748B';
+            ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((yt > 0 ? '+' : '−') + (Math.abs(yt) === 1 ? 'A' : '2A'), m.padLeft - (compact ? 16 : 24), py);
+          });
+
+          [
+            { frac: 0.25, label: 'L/4' },
+            { frac: 0.5, label: 'L/2' },
+            { frac: 0.75, label: '3L/4' },
+          ].forEach(function (xf) {
+            const px = m.padLeft + xf.frac * m.plotW;
+            ctx.strokeStyle = '#EEF2F6';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px, m.padTop);
+            ctx.lineTo(px, m.padTop + m.plotH);
+            ctx.stroke();
+
+            ctx.fillStyle = '#64748B';
+            ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText(xf.label, px, m.padTop + m.plotH + 10);
+          });
+
+          ctx.strokeStyle = '#E5EAF0';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(m.padLeft, m.padTop);
+          ctx.lineTo(m.padLeft + m.plotW, m.padTop);
+          ctx.moveTo(m.padLeft, m.padTop + m.plotH);
+          ctx.lineTo(m.padLeft + m.plotW, m.padTop + m.plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          // Asse di equilibrio tratteggiato y = 0
+          ctx.save();
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(m.padLeft, m.midY);
+          ctx.lineTo(m.padLeft + m.plotW, m.midY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('0', m.padLeft - (compact ? 16 : 24), m.midY);
+          ctx.restore();
+
+          // Inviluppo stazionario e ventri (solo in risonanza)
+          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+            const n = curInfo.harmonicN;
+            const envSamples = Math.max(180, Math.round(m.plotW / 2));
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(49, 46, 129, 0.16)';
+            ctx.lineWidth = 1.15;
+            ctx.setLineDash([3, 4]);
+            [1, -1].forEach(function (sign) {
+              ctx.beginPath();
+              for (let i = 0; i <= envSamples; i++) {
+                const x = (i / envSamples) * STRING_LENGTH;
+                const env = sign * 2 * AMPLITUDE * Math.abs(Math.sin(curInfo.k * (x - STRING_LENGTH)));
+                const px = xToPx(x);
+                const py = yToPx(env);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.stroke();
+            });
+            ctx.setLineDash([]);
+
+            for (let idx = 0; idx < n; idx++) {
+              const ax = ((idx + 0.5) * STRING_LENGTH) / n;
+              const px = xToPx(ax);
+              const overlapped = curMode === 'continuous' || (hasReflected && ax >= refFront);
+              const topPy = yToPx(2 * AMPLITUDE);
+              const botPy = yToPx(-2 * AMPLITUDE);
+
+              ctx.strokeStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.42 : 0.18) + ')';
+              ctx.lineWidth = 1.25;
+              ctx.setLineDash([2, 3]);
+              ctx.beginPath();
+              ctx.moveTo(px, topPy + 6);
+              ctx.lineTo(px, botPy - 6);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.fillStyle = 'rgba(67, 56, 202, ' + (overlapped ? 0.65 : 0.3) + ')';
+              ctx.beginPath();
+              ctx.moveTo(px, topPy + 1);
+              ctx.lineTo(px - 3.5, topPy + 7);
+              ctx.lineTo(px + 3.5, topPy + 7);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(px, botPy - 1);
+              ctx.lineTo(px - 3.5, botPy - 7);
+              ctx.lineTo(px + 3.5, botPy - 7);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.font = '600 10px "IBM Plex Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'bottom';
+              ctx.fillStyle = 'rgba(49, 46, 129, ' + (overlapped ? 0.85 : 0.42) + ')';
+              ctx.fillText(n <= 5 ? 'V' + (idx + 1) : 'V', px, topPy - 3);
+            }
+            ctx.restore();
+          }
+
+          // Linee verticali dei fronti d'onda
+          if (curMode === 'single' && t > 0.005 && incFront < STRING_LENGTH - 0.002) {
+            const fx = xToPx(incFront);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(37, 99, 235, 0.30)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(fx, m.padTop + 18);
+            ctx.lineTo(fx, m.padTop + m.plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '500 10px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#1D4ED8';
+            ctx.textAlign = fx > m.padLeft + m.plotW - 55 ? 'right' : 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('x = v·t', fx, m.padTop + 4);
+            ctx.restore();
+          }
+
+          if (curMode === 'single' && t > REFLECTION_TIME && refFront > 0.004) {
+            const rx = xToPx(refFront);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(220, 38, 38, 0.34)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(rx, m.padTop + 18);
+            ctx.lineTo(rx, m.padTop + m.plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '500 10px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#B91C1C';
+            ctx.textAlign = rx < m.padLeft + 55 ? 'left' : 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillText('x = 2L−v·t', rx, m.padTop + 4);
+            ctx.restore();
+          }
+
+          const samples = Math.max(360, Math.round(m.plotW * 1.25));
+
+          // 1. Onda incidente y1 (blu tratteggiata)
+          if (curLayers.incident && (curMode === 'continuous' || t > 0.0005)) {
+            ctx.save();
+            ctx.strokeStyle = '#2563EB';
+            ctx.lineWidth = 2.0;
+            ctx.setLineDash([8, 5]);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+
+            const maxX = curMode === 'single' ? incFront : STRING_LENGTH;
+            const count = Math.max(2, Math.round((maxX / STRING_LENGTH) * samples));
+            for (let i = 0; i <= count; i++) {
+              const x = (i / count) * maxX;
+              const y1 = AMPLITUDE * Math.sin(curInfo.k * x - curInfo.omega * t);
+              const px = xToPx(x);
+              const py = yToPx(y1);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (curMode === 'single' && incFront < STRING_LENGTH - 0.002) {
+              ctx.beginPath();
+              ctx.arc(xToPx(incFront), m.midY, 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#2563EB';
+              ctx.fill();
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.stroke();
+            }
+
+            if (maxX > STRING_LENGTH * 0.14) {
+              const margin = STRING_LENGTH * 0.08;
+              const rawX =
+                curMode === 'single' && incFront < STRING_LENGTH
+                  ? Math.max(margin, incFront - STRING_LENGTH * 0.1)
+                  : ((t * WAVE_SPEED * 0.45 + STRING_LENGTH * 0.22) %
+                      (STRING_LENGTH - 2 * margin)) +
+                    margin;
+              const yAt = AMPLITUDE * Math.sin(curInfo.k * rawX - curInfo.omega * t);
+              const arrowY = Math.max(m.padTop + 26, yToPx(Math.max(yAt, 0.35 * AMPLITUDE)) - 16);
+              drawVelocityArrow(xToPx(rawX), arrowY, 1, '#2563EB', 'y₁ · +v');
+            }
+            ctx.restore();
+          }
+
+          // 2. Onda riflessa y2 (rossa tratteggiata)
+          if (curLayers.reflected && hasReflected) {
+            ctx.save();
+            ctx.strokeStyle = '#DC2626';
+            ctx.lineWidth = 2.0;
+            ctx.setLineDash([8, 5]);
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+
+            const minX = curMode === 'single' ? refFront : 0;
+            const spanX = STRING_LENGTH - minX;
+            const count = Math.max(2, Math.round((spanX / STRING_LENGTH) * samples));
+            for (let i = 0; i <= count; i++) {
+              const x = minX + (i / count) * spanX;
+              const y2 =
+                -AMPLITUDE * Math.sin(curInfo.k * (2 * STRING_LENGTH - x) - curInfo.omega * t);
+              const px = xToPx(x);
+              const py = yToPx(y2);
+              if (i === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (curMode === 'single' && refFront > 0.002) {
+              ctx.beginPath();
+              ctx.arc(xToPx(refFront), m.midY, 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#DC2626';
+              ctx.fill();
+              ctx.lineWidth = 1.6;
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.stroke();
+            }
+
+            if (spanX > STRING_LENGTH * 0.14) {
+              const margin = STRING_LENGTH * 0.08;
+              const rawX =
+                curMode === 'single' && refFront > 0.002
+                  ? Math.min(STRING_LENGTH - margin, refFront + STRING_LENGTH * 0.1)
+                  : STRING_LENGTH -
+                    margin -
+                    ((t * WAVE_SPEED * 0.45 + STRING_LENGTH * 0.22) %
+                      (STRING_LENGTH - 2 * margin));
+              const yAt =
+                -AMPLITUDE * Math.sin(curInfo.k * (2 * STRING_LENGTH - rawX) - curInfo.omega * t);
+              const arrowY = Math.min(
+                m.padTop + m.plotH - 26,
+                yToPx(Math.min(yAt, -0.35 * AMPLITUDE)) + 16
+              );
+              drawVelocityArrow(xToPx(rawX), arrowY, -1, '#DC2626', 'y₂ · −v');
+            }
+            ctx.restore();
+          }
+
+          // 3. Onda risultante y_tot (continua spessa viola/nera)
+          if (curLayers.resultant) {
+            const buildPath = function () {
+              ctx.beginPath();
+              for (let i = 0; i <= samples; i++) {
+                const x = (i / samples) * STRING_LENGTH;
+                const inc = evaluateIncident(x, t, curInfo.k, curInfo.omega, curMode);
+                const ref = evaluateReflected(x, t, curInfo.k, curInfo.omega, curMode);
+                const px = xToPx(x);
+                const py = yToPx(inc.value + ref.value);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+            };
+
+            ctx.save();
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = 'rgba(67, 56, 202, 0.16)';
+            ctx.lineWidth = 7.5;
+            buildPath();
+            ctx.stroke();
+
+            ctx.strokeStyle = '#2E1065';
+            ctx.lineWidth = 3.4;
+            buildPath();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Impulso visivo alla riflessione in x = L (t ≈ L/v)
+          if (curMode === 'single' && t >= REFLECTION_TIME && t <= REFLECTION_TIME + 0.85) {
+            const progress = (t - REFLECTION_TIME) / 0.85;
+            const alpha = Math.max(0, 1 - progress);
+            const rx = xToPx(STRING_LENGTH);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(220, 38, 38, ' + alpha * 0.7 + ')';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(rx, m.midY, 8 + progress * 34, 0, Math.PI * 2);
+            ctx.stroke();
+
+            const tagText = 'Riflessione · Δφ = π';
+            ctx.font = '600 10.5px "DM Sans", sans-serif';
+            const tw = ctx.measureText(tagText).width + 14;
+            const bx = rx - tw - 12;
+            const by = m.midY - 38;
+            ctx.globalAlpha = Math.min(1, alpha * 1.4);
+            ctx.fillStyle = '#FEF2F2';
+            ctx.strokeStyle = '#FCA5A5';
+            ctx.lineWidth = 1;
+            drawRoundedRect(bx, by, tw, 22, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#991B1B';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, bx + tw / 2, by + 11);
+            ctx.restore();
+          }
+
+          // Nodi fissi sull'asse y = 0 (solo in risonanza)
+          if (curLayers.nodesAntinodes && curInfo.isResonant && curInfo.harmonicN !== null) {
+            const n = curInfo.harmonicN;
+            ctx.save();
+            for (let idx = 1; idx < n; idx++) {
+              const nx = (idx * STRING_LENGTH) / n;
+              const px = xToPx(nx);
+              const overlapped = curMode === 'continuous' || (hasReflected && nx >= refFront);
+
+              ctx.beginPath();
+              ctx.arc(px, m.midY, 6.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#FFFFFF';
+              ctx.fill();
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(px, m.midY, 2.7, 0, Math.PI * 2);
+              ctx.fillStyle = overlapped ? '#047857' : 'rgba(4, 120, 87, 0.4)';
+              ctx.fill();
+
+              ctx.font = '600 10px "IBM Plex Mono", monospace';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'top';
+              ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+              ctx.lineWidth = 3;
+              ctx.strokeText('N' + idx, px, m.midY + 9);
+              ctx.fillStyle = overlapped ? '#065F46' : 'rgba(6, 95, 70, 0.5)';
+              ctx.fillText('N' + idx, px, m.midY + 9);
+            }
+            ctx.restore();
+          }
+
+          const showLeftMismatch =
+            !curInfo.isResonant &&
+            (curMode === 'continuous' || t >= SINGLE_WINDOW_END - 0.02);
+
+          // Vincoli fissi in x = 0 e x = L
+          const wallH = Math.min(m.plotH, 168);
+          const wallW = compact ? 12 : 16;
+          drawWallClamp(xToPx(0), m.midY, 'left', wallH, wallW, 'x = 0', showLeftMismatch);
+          drawWallClamp(xToPx(STRING_LENGTH), m.midY, 'right', wallH, wallW, 'x = L', false);
+
+          // Punto sorgente in x = 0 durante il transitorio (0 < t < 2L/v)
+          if (curMode === 'single' && t > 0.005 && t < SINGLE_WINDOW_END - 0.02 && curLayers.resultant) {
+            const y0 = evaluateWave(0, t, curInfo, curMode).yTot;
+            const p0x = xToPx(0);
+            const p0y = yToPx(y0);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(37, 99, 235, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(p0x, m.midY);
+            ctx.lineTo(p0x, p0y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(p0x, p0y, 4.4, 0, Math.PI * 2);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2563EB';
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Segnalazione incompatibilità al vincolo fisso x = 0 (fuori risonanza)
+          if (showLeftMismatch) {
+            const p0x = xToPx(0);
+            const envTop = yToPx(curInfo.leftBoundaryMaxAmp);
+            const envBot = yToPx(-curInfo.leftBoundaryMaxAmp);
+            const y0 = evaluateWave(0, t, curInfo, curMode).yTot;
+            const p0y = yToPx(y0);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(185, 28, 28, 0.55)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([3, 2]);
+            ctx.beginPath();
+            ctx.moveTo(p0x + 8, envTop);
+            ctx.lineTo(p0x + 8, envBot);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.moveTo(p0x + 4, envTop);
+            ctx.lineTo(p0x + 12, envTop);
+            ctx.moveTo(p0x + 4, envBot);
+            ctx.lineTo(p0x + 12, envBot);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#DC2626';
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(p0x, m.midY);
+            ctx.lineTo(p0x, p0y);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(p0x, p0y, 5.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#FEF2F2';
+            ctx.fill();
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = '#DC2626';
+            ctx.stroke();
+
+            const warnText = 'Δy(0) max = ' + formatIt(curInfo.leftBoundaryMaxAmp, 2) + ' A';
+            ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+            const tw = ctx.measureText(warnText).width + 14;
+            const bx = p0x + 16;
+            const by = m.padTop + 8;
+            ctx.fillStyle = '#FEF2F2';
+            ctx.strokeStyle = '#F87171';
+            ctx.lineWidth = 1;
+            drawRoundedRect(bx, by, tw, 22, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#991B1B';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(warnText, bx + tw / 2, by + 11);
+            ctx.restore();
+          }
+
+          // Sonda interattiva al passaggio del cursore
+          if (state.hoverX !== null && state.hoverX >= 0 && state.hoverX <= STRING_LENGTH) {
+            const hx = state.hoverX;
+            const px = xToPx(hx);
+            const sample = evaluateWave(hx, t, curInfo, curMode);
+
+            ctx.save();
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.32)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(px, m.padTop);
+            ctx.lineTo(px, m.padTop + m.plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            if (curLayers.incident && sample.hasIncident) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.y1), 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#2563EB';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+            if (curLayers.reflected && sample.hasReflected) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.y2), 4.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#DC2626';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+            if (curLayers.resultant) {
+              ctx.beginPath();
+              ctx.arc(px, yToPx(sample.yTot), 5.2, 0, Math.PI * 2);
+              ctx.fillStyle = '#2E1065';
+              ctx.fill();
+              ctx.strokeStyle = '#FFFFFF';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            }
+
+            const boxW = 152;
+            const boxH = 78;
+            const preferRight = px + 14 + boxW < m.padLeft + m.plotW;
+            const bx = preferRight ? px + 12 : px - boxW - 12;
+            const by = m.padTop + m.plotH - boxH - 10;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.strokeStyle = '#CBD5E1';
+            ctx.lineWidth = 1;
+            drawRoundedRect(bx, by, boxW, boxH, 6);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('x = ' + formatIt(hx / STRING_LENGTH, 2) + ' L', bx + 10, by + 8);
+
+            ctx.font = '500 10.5px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#1D4ED8';
+            ctx.fillText(
+              'y₁   = ' + (sample.y1 >= 0 ? '+' : '−') + formatIt(Math.abs(sample.y1), 2) + ' A',
+              bx + 10,
+              by + 26
+            );
+
+            ctx.fillStyle = '#B91C1C';
+            ctx.fillText(
+              'y₂   = ' + (sample.y2 >= 0 ? '+' : '−') + formatIt(Math.abs(sample.y2), 2) + ' A',
+              bx + 10,
+              by + 42
+            );
+
+            ctx.font = '600 10.5px "IBM Plex Mono", monospace';
+            ctx.fillStyle = '#2E1065';
+            ctx.fillText(
+              'ytot = ' + (sample.yTot >= 0 ? '+' : '−') + formatIt(Math.abs(sample.yTot), 2) + ' A',
+              bx + 10,
+              by + 58
+            );
+            ctx.restore();
+          }
+        }
+
+        // === Loop principale 60fps ===
+        function loop(nowMs) {
+          if (state.isPlaying) {
+            if (lastFrameMs === null) lastFrameMs = nowMs;
+            const rawDt = (nowMs - lastFrameMs) / 1000;
+            lastFrameMs = nowMs;
+            const dt = Math.min(Math.max(rawDt, 0), 0.05) * state.speed;
+
+            if (state.mode === 'single') {
+              const next = state.t + dt;
+              if (next >= SINGLE_WINDOW_END) {
+                state.t = SINGLE_WINDOW_END;
+                state.isSingleComplete = true;
+                state.isPlaying = false;
+                lastFrameMs = null;
+                syncPlayUI();
+                syncTimeUI();
+              } else {
+                state.t = next;
+                if (nowMs - lastUiSyncMs >= 45) {
+                  lastUiSyncMs = nowMs;
+                  syncTimeUI();
+                }
+              }
+            } else {
+              state.t += dt;
+              if (nowMs - lastUiSyncMs >= 45) {
+                lastUiSyncMs = nowMs;
+                syncTimeUI();
+              }
+            }
+          }
+
+          drawFrame();
+          requestAnimationFrame(loop);
+        }
+
+        // === Avvio ===
+        resizeCanvas();
+        syncFrequencyUI();
+        syncSpeedUI();
+        syncModeUI();
+        requestAnimationFrame(loop);
+      })();
+    </script>
+  </body>
+</html>

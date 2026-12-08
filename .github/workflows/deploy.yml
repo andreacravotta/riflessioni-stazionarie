@@ -24,10 +24,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Prepara file statico
+      - name: Prepara file HTML statici
         run: |
           mkdir -p _site
-          cp index.html _site/index.html
+          cp *.html _site/
           touch _site/.nojekyll
 
       - name: Carica artefatto Pages
